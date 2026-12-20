@@ -58,22 +58,10 @@ internal sealed class TinadecDatabaseConfigurer : ITinadecDatabaseConfigurer, ID
         switch (_connectionInfo.Provider)
         {
             case DatabaseProvider.PostgreSql:
-                var connection = new Npgsql.NpgsqlConnectionStringBuilder(_connectionInfo.ConnectionString);
-                if (_options.PostgreSql.Schema is { Length: > 0 } schema)
-                {
-                    if (schema.Any(c => !(char.IsAsciiLetterOrDigit(c) || c == '_')))
-                        throw new InvalidOperationException("Invalid host-owned PostgreSQL schema.");
-                    connection.SearchPath = schema;
-                }
-                options.ReplaceService<IModelCacheKeyFactory, ScopeModelCacheKeyFactory>();
-                options.UseNpgsql(connection.ConnectionString, db =>
-                {
-                    db.MigrationsAssembly("Liunium.Storage.Migrations.PostgreSql");
-                    if (_options.PostgreSql.Schema is { } historySchema)
-                        db.MigrationsHistoryTable("__EFMigrationsHistory", historySchema);
-                    db.UseVector();
-                });
-                break;
+                throw new NotSupportedException(
+                    "Liunium only ships built-in SQLite storage and does not include the "
+                    + "'Liunium.Storage.Migrations.PostgreSql' migration assembly. "
+                    + "Set TinadecPersistence:Provider=Sqlite (or supply PostgreSQL migrations in a downstream host).");
             default:
                 var commandTimeoutSeconds = Math.Clamp((_options.Sqlite.BusyTimeoutMs + 999) / 1000, 15, 120);
                 options.UseSqlite(_connectionInfo.ConnectionString, db =>

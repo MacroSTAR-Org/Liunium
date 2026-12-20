@@ -8,12 +8,9 @@ namespace Liunium.Abstractions.Ports;
 ///
 /// This port is read-mostly and installation-free. Nothing here puts a package on disk, edits a
 /// config file, or hands a listing to a model — an entry is a claim a source made about a thing,
-/// kept so a human can weigh it later. The writing half is
-/// <see cref="IMarketInstallService"/>, and the split is the point: reading a market is safe, and
-/// every step that could stop being safe is a separate call with its own guard.
-/// The boundary between "stored" and "trusted" is the reason <see cref="RefreshSourceAsync"/>
-/// returns an outcome rather than a row count: a failed read must leave the previous catalog
-/// standing and say so.
+/// kept so a human can weigh it later. The boundary between "stored" and "trusted" is the reason
+/// <see cref="RefreshSourceAsync"/> returns an outcome rather than a row count: a failed read must
+/// leave the previous catalog standing and say so.
 /// </summary>
 public interface IMarketCatalogService
 {

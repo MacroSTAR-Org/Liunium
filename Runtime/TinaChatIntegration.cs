@@ -47,6 +47,7 @@ internal sealed class TinaChatIdentityBoundary(
             && x.Enabled && x.ArchivedAt == null, ct);
     }
 
+    // Companion domain was removed in Liunium; companion participants are intentionally unavailable.
     public Task<bool> IsCompanionAvailableAsync(Guid tenantId, Guid workspaceId, Guid companionId, CancellationToken ct) =>
         Task.FromResult(false);
 }

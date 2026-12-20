@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string]$PackageVersion = "0.1.0-preview.1",
+    [string]$PackageVersion = "0.1.0",
     [string]$Configuration = "Release",
     [string]$PackageSource,
     [switch]$SkipPack
@@ -19,14 +19,14 @@ try {
     Remove-Item Env:Version, Env:Ice-Version -ErrorAction SilentlyContinue
 
     if (-not $SkipPack) {
-        dotnet pack TinadecCore.slnx -c $Configuration -p:Version=$PackageVersion
+        dotnet pack Liunium.slnx -c $Configuration -p:Version=$PackageVersion
         if ($LASTEXITCODE -ne 0) {
             throw "dotnet pack failed with exit code $LASTEXITCODE."
         }
     }
 
     $source = (Resolve-Path -LiteralPath $PackageSource).Path
-    $packages = @(Get-ChildItem -LiteralPath $source -Filter "TinadecCore.*.$PackageVersion.nupkg")
+    $packages = @(Get-ChildItem -LiteralPath $source -Filter "Liunium.*.$PackageVersion.nupkg")
     $packable = @(Get-ChildItem -Path "$root/*/*.*proj" -File |
         Where-Object { (Get-Content -LiteralPath $_.FullName -Raw) -match '<IsPackable>\s*true\s*</IsPackable>' })
 
@@ -35,10 +35,10 @@ try {
     }
 
     $required = @(
-        "TinadecCore.Contracts",
-        "TinadecCore.Abstractions",
-        "TinadecCore.Runtime",
-        "TinadecCore.AspNetCore"
+        "Liunium.Contracts",
+        "Liunium.Abstractions",
+        "Liunium.Runtime",
+        "Liunium.AspNetCore"
     )
     foreach ($id in $required) {
         $path = Join-Path $source "$id.$PackageVersion.nupkg"
@@ -68,9 +68,9 @@ try {
         # runtime baseline is only available from the embedded copy here, because NuGet does
         # not copy contentFiles from a transitive package.
         @'
-using TinadecCore.AspNetCore;
-using TinadecCore.Persistence;
-using TinadecCore.Runtime;
+using Liunium.AspNetCore;
+using Liunium.Persistence;
+using Liunium.Runtime;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -93,7 +93,7 @@ app.Run();
         [xml]$projectXml = Get-Content -LiteralPath $project.FullName
         $itemGroup = $projectXml.CreateElement("ItemGroup")
         $reference = $projectXml.CreateElement("PackageReference")
-        $reference.SetAttribute("Include", "TinadecCore.AspNetCore")
+        $reference.SetAttribute("Include", "Liunium.AspNetCore")
         $reference.SetAttribute("Version", $PackageVersion)
         $itemGroup.AppendChild($reference) | Out-Null
         $projectXml.Project.AppendChild($itemGroup) | Out-Null

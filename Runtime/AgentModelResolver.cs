@@ -395,12 +395,6 @@ internal sealed class AgentModelResolver : IAgentModelResolver
 
     public async Task<FrozenModelPlan> FreezeAsync(AgentModelFreezeRequest request, CancellationToken cancellationToken = default)
     {
-        var proxyBinding = TryResolveWorkerProxyBinding(request.SessionId);
-        if (proxyBinding is { UseProviderProxy: true })
-        {
-            return BuildPeerProxyFrozenPlan(request.SessionId, proxyBinding.ModelHint, "peer_provider_proxy");
-        }
-
         var strategy = ModelStrategyJson.Parse(request.StrategyJson);
         var source = request.StrategySource;
         if (request.IsConversationRoot)
@@ -431,69 +425,7 @@ internal sealed class AgentModelResolver : IAgentModelResolver
             }
         }
 
-        try
-        {
-            var frozen = await FreezeStrategyAsync(strategy, source, !request.IsConversationRoot && strategy.Kind == ModelStrategyKinds.Inherit, null, cancellationToken).ConfigureAwait(false);
-            return proxyBinding is not null
-                ? AppendPeerProxyFallback(frozen, request.SessionId, proxyBinding.ModelHint)
-                : frozen;
-        }
-        catch (InvalidDataException) when (proxyBinding is not null)
-        {
-            return BuildPeerProxyFrozenPlan(request.SessionId, proxyBinding.ModelHint, "peer_provider_proxy_fallback");
-        }
-    }
-
-    private PeerProviderProxySessionBinding? TryResolveWorkerProxyBinding(Guid sessionId)
-    {
-        if (sessionId != Guid.Empty && PeerProviderProxyRuntimeRegistry.TryGetBySession(sessionId) is { } direct)
-        {
-            return direct;
-        }
-
-        var hostKey = PeerProviderProxyHostRegistry.ResolveHostPartitionKey(_secrets);
-        var hostEntry = PeerProviderProxyHostRegistry.TryGetWorkerSession(sessionId, hostKey);
-        if (hostEntry is null) return null;
-
-        return new PeerProviderProxySessionBinding(
-            SessionId: sessionId == Guid.Empty ? hostEntry.SessionId.ToString() : sessionId.ToString(),
-            RunId: hostEntry.RunId?.ToString(),
-            DelegationId: hostEntry.DelegationId,
-            ControllerDeviceId: hostEntry.ControllerDeviceId,
-            ProxySessionToken: hostEntry.ProxySessionToken,
-            UseProviderProxy: hostEntry.ForceProviderProxy,
-            ExpiresAtMs: hostEntry.ExpiresAtMs,
-            GatewayLoopbackUrl: hostEntry.GatewayLoopbackUrl,
-            ModelHint: hostEntry.ModelHint);
-    }
-
-    private static FrozenModelPlan BuildPeerProxyFrozenPlan(Guid sessionId, string? modelHint, string source) =>
-        new(
-            ModelStrategyKinds.Fixed,
-            source,
-            [
-                new FrozenModelCandidate(
-                    0,
-                    sessionId,
-                    Guid.Empty,
-                    string.IsNullOrWhiteSpace(modelHint) ? ChatProtocols.PeerProxy : modelHint.Trim(),
-                    ChatProtocols.PeerProxy)
-            ]);
-
-    private static FrozenModelPlan AppendPeerProxyFallback(FrozenModelPlan plan, Guid sessionId, string? modelHint)
-    {
-        if (plan.Candidates.Any(c => ChatProtocols.Normalize(c.Protocol) == ChatProtocols.PeerProxy))
-            return plan;
-
-        var extended = new List<FrozenModelCandidate>(plan.Candidates.Count + 1);
-        extended.AddRange(plan.Candidates);
-        extended.Add(new FrozenModelCandidate(
-            extended.Count,
-            sessionId,
-            Guid.Empty,
-            string.IsNullOrWhiteSpace(modelHint) ? ChatProtocols.PeerProxy : modelHint.Trim(),
-            ChatProtocols.PeerProxy));
-        return plan with { Candidates = extended };
+        return await FreezeStrategyAsync(strategy, source, !request.IsConversationRoot && strategy.Kind == ModelStrategyKinds.Inherit, null, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>The provider exists in the current scope, is not deleted and is enabled.</summary>
@@ -951,20 +883,6 @@ internal sealed class AgentModelResolver : IAgentModelResolver
     {
         if (ChatProtocols.Normalize(candidate.Protocol) == ChatProtocols.PeerProxy)
         {
-            var binding = TryResolveWorkerProxyBinding(candidate.ProviderInstanceId);
-            if (binding is null
-                || string.IsNullOrWhiteSpace(binding.ControllerDeviceId)
-                || string.IsNullOrWhiteSpace(binding.ProxySessionToken))
-            {
-                return Unavailable(candidate, source, PeerErrorCodes.PolicyDenied, "Peer provider proxy context is missing, expired, or revoked.");
-            }
-
-            var hostKey = PeerProviderProxyHostRegistry.ResolveHostPartitionKey(_secrets);
-            var proxyModel = !string.IsNullOrWhiteSpace(candidate.Model)
-                ? candidate.Model!.Trim()
-                : !string.IsNullOrWhiteSpace(binding.ModelHint)
-                    ? binding.ModelHint!.Trim()
-                    : ChatProtocols.PeerProxy;
             return Unavailable(candidate, source, PeerErrorCodes.PolicyDenied, "Peer provider proxy has been removed from Liunium.");
         }
 

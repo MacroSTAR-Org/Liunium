@@ -38,28 +38,28 @@ jobs:
           if ($env:GITHUB_REF -like 'refs/tags/v*') {
             $version = $env:GITHUB_REF -replace '^refs/tags/v', ''
           } else {
-            $version = "0.1.0-preview.1-ci.$env:GITHUB_RUN_NUMBER"
+            $version = "0.1.0-ci.$env:GITHUB_RUN_NUMBER"
           }
           "version=$version" >> $env:GITHUB_OUTPUT
           Write-Host "Package version: $version"
 
       - name: Restore
-        run: dotnet restore TinadecCore.slnx
+        run: dotnet restore Liunium.slnx
 
       - name: Build
-        run: dotnet build TinadecCore.slnx -c Release --no-restore -p:Version=${{ steps.version.outputs.version }}
+        run: dotnet build Liunium.slnx -c Release --no-restore -p:Version=${{ steps.version.outputs.version }}
 
       # The full API suite is a separate manual pre-release gate.
       - name: Deterministic test suites
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
-          dotnet test tests/TinadecCore.Architecture.Tests/TinadecCore.Architecture.Tests.csproj -c Release --no-build
-          dotnet test tests/TinadecCore.Governance.Tests/TinadecCore.Governance.Tests.csproj -c Release --no-build
-          dotnet test tests/TinadecCore.Context.Tests/TinadecCore.Context.Tests.csproj -c Release --no-build
-          dotnet test tests/TinadecCore.Harness.Tests/TinadecCore.Harness.Tests.csproj -c Release --no-build
+          dotnet test tests/Liunium.Architecture.Tests/Liunium.Architecture.Tests.csproj -c Release --no-build
+          dotnet test tests/Liunium.Governance.Tests/Liunium.Governance.Tests.csproj -c Release --no-build
+          dotnet test tests/Liunium.Context.Tests/Liunium.Context.Tests.csproj -c Release --no-build
+          dotnet test tests/Liunium.Harness.Tests/Liunium.Harness.Tests.csproj -c Release --no-build
 
       - name: Pack
-        run: dotnet pack TinadecCore.slnx -c Release --no-build -p:Version=${{ steps.version.outputs.version }}
+        run: dotnet pack Liunium.slnx -c Release --no-build -p:Version=${{ steps.version.outputs.version }}
 
       - name: Verify the package graph from a clean consumer
         shell: pwsh
@@ -67,7 +67,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: tinadec-core-nuget
+          name: liunium-nuget
           path: artifacts/packages/*
           if-no-files-found: error
 
@@ -87,7 +87,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: tinadec-core-nuget
+          name: liunium-nuget
           path: artifacts/packages
 
       - name: NuGet login (OIDC -> short-lived key)
@@ -110,5 +110,5 @@ jobs:
 
       - name: Publish summary
         run: |
-          echo "Published TinadecCore ${{ needs.build.outputs.version }} to nuget.org."
-          echo "Verify with: dotnet add package TinadecCore.AspNetCore --version ${{ needs.build.outputs.version }}"
+          echo "Published Liunium ${{ needs.build.outputs.version }} to nuget.org."
+          echo "Verify with: dotnet add package Liunium.AspNetCore --version ${{ needs.build.outputs.version }}"
