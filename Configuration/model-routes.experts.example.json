@@ -1,0 +1,98 @@
+{
+  "_comment": "ModelRoutePurpose mapping guide for liunium.experts.pack. Configure real providers and API keys via SecretStore or environment variables; NEVER commit real keys here.",
+  "routes": [
+    {
+      "purpose": "experts-planning",
+      "used_by": ["wish-planner"],
+      "recommended_profile": "Strong conversational reasoning / long thinking",
+      "supports_image_input": false,
+      "candidates": [
+        { "provider": "<your-reasoning-provider>", "model": "<primary-planning-model>" },
+        { "provider": "<your-fallback-provider>", "model": "<fallback-model>" }
+      ]
+    },
+    {
+      "purpose": "experts-orchestration",
+      "used_by": ["coordinator"],
+      "recommended_profile": "Strong planning and reliable structured tool calling",
+      "supports_image_input": false,
+      "candidates": [
+        { "provider": "<your-primary-provider>", "model": "<orchestration-model>" },
+        { "provider": "<your-fallback-provider>", "model": "<fallback-model>" }
+      ]
+    },
+    {
+      "purpose": "experts-fast-read",
+      "used_by": ["researcher"],
+      "recommended_profile": "Fast, low-cost, large context window for read-only exploration",
+      "supports_image_input": false,
+      "candidates": [
+        { "provider": "<your-fast-provider>", "model": "<fast-large-context-model>" }
+      ]
+    },
+    {
+      "purpose": "experts-reasoning",
+      "used_by": ["architect"],
+      "recommended_profile": "Deep reasoning for contracts, invariants, and state machines",
+      "supports_image_input": false,
+      "candidates": [
+        { "provider": "<your-reasoning-provider>", "model": "<deep-reasoning-model>" }
+      ]
+    },
+    {
+      "purpose": "experts-vision",
+      "used_by": ["designer"],
+      "recommended_profile": "Strong UI/frontend taste with multimodal image input enabled",
+      "supports_image_input": true,
+      "candidates": [
+        { "provider": "<your-vision-provider>", "model": "<multimodal-design-model>" }
+      ]
+    },
+    {
+      "purpose": "experts-coding",
+      "used_by": ["coder"],
+      "recommended_profile": "Workhorse coding model (keep separate from experts-review)",
+      "supports_image_input": false,
+      "candidates": [
+        { "provider": "<your-coding-provider>", "model": "<primary-coding-model>" },
+        { "provider": "<your-fallback-provider>", "model": "<fallback-coding-model>" }
+      ]
+    },
+    {
+      "purpose": "experts-reasoning-code",
+      "used_by": ["refactorer"],
+      "recommended_profile": "High reasoning + coding strength for cross-file decoupling",
+      "supports_image_input": false,
+      "candidates": [
+        { "provider": "<your-reasoning-provider>", "model": "<reasoning-coding-model>" }
+      ]
+    },
+    {
+      "purpose": "experts-tools",
+      "used_by": ["integrator"],
+      "recommended_profile": "Reliable tool calling for build verification and Git integration",
+      "supports_image_input": false,
+      "candidates": [
+        { "provider": "<your-primary-provider>", "model": "<stable-tool-model>" }
+      ]
+    },
+    {
+      "purpose": "experts-review",
+      "used_by": ["reviewer"],
+      "recommended_profile": "Strong reasoning from a DIFFERENT provider/model family than experts-coding for cross-review",
+      "supports_image_input": false,
+      "candidates": [
+        { "provider": "<your-review-provider>", "model": "<cross-review-model>" }
+      ]
+    },
+    {
+      "purpose": "experts-docs",
+      "used_by": ["doc-writer"],
+      "recommended_profile": "Fast, clear natural language generation",
+      "supports_image_input": false,
+      "candidates": [
+        { "provider": "<your-fast-provider>", "model": "<docs-model>" }
+      ]
+    }
+  ]
+}

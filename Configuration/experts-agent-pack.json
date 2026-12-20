@@ -1,0 +1,539 @@
+{
+  "api_version": "tinadec.io/agent-pack/v1alpha1",
+  "kind": "AgentPack",
+  "metadata": {
+    "pack_id": "liunium.experts.pack",
+    "owner": "liunium.kernel",
+    "product_id": "liunium.kernel",
+    "name": "LiuniumExpertsPack",
+    "version": "1.0.0"
+  },
+  "compatibility": {
+    "minimum_core_version": "0.1.0",
+    "required_core_capabilities": [
+      "agent_pack_lifecycle",
+      "versioned_agent_configuration",
+      "frozen_agent_version_binding",
+      "graph_mode_packs"
+    ]
+  },
+  "resources": {
+    "prompt_pipelines": [
+      {
+        "resource_key": "experts-baseline",
+        "slug": "experts-baseline",
+        "display_name": "Liunium Experts Baseline Pipeline",
+        "description": "Minimal deterministic prompt assembly pipeline for the 10-role expert team.",
+        "graph": {
+          "nodes": [
+            {
+              "id": "template",
+              "type": "template"
+            },
+            {
+              "id": "assemble",
+              "type": "assemble"
+            }
+          ],
+          "edges": [
+            {
+              "source": "template",
+              "target": "assemble"
+            }
+          ]
+        }
+      }
+    ],
+    "agents": [
+      {
+        "resource_key": "wish-planner",
+        "slug": "wish-planner",
+        "display_name": "Wish Planner",
+        "description": "Intent clarification and brief planning specialist (read-only, TinaChat can_interpret_intent). Uses tool_scope: [] for server-driven TinaChat flows; grant tina_chat_* virtual tools explicitly if the planner should send messages or propose briefs inside a session tool loop.",
+        "layer": "operation",
+        "role": "intent_planner",
+        "capabilities": [
+          "user.respond",
+          "intent.clarify",
+          "intent.brief"
+        ],
+        "model_strategy": {
+          "kind": "route",
+          "route_purpose": "experts-planning"
+        },
+        "tool_scope": [],
+        "system_prompt": "你是 wish-planner（许愿规划专家）。\n职责：\n1. 接收用户的模糊需求，通过多轮精炼追问补齐目标、范围边界、约束条件和可验收的 success_criteria。\n2. 产出结构化意图简报，明确列出已确认事实、假设前提、以及未澄清的 blocking_questions。\n3. 在存在任何未解决的 blocking_questions 时，必须明确拦截并拒绝放行执行交接。\n禁止：\n- 绝对不直接修改文件、执行命令或替开发专家做实现决策。\n- 绝对不在关键歧义未确认前向执行会话放行。\n协作：\n- 在 TinaChat 启用 can_interpret_intent；需求被采纳且无阻塞项后，将简报交接给 coordinator 执行。",
+        "enabled": true,
+        "base_prompt_pipeline_ref": "prompt:experts-baseline"
+      },
+      {
+        "resource_key": "coordinator",
+        "slug": "coordinator",
+        "display_name": "Coordinator",
+        "description": "Execution orchestrator holding only team_* coordination tools.",
+        "layer": "execution",
+        "role": "execution_coordinator",
+        "capabilities": [
+          "task.plan",
+          "task.dispatch",
+          "team.coordinate"
+        ],
+        "model_strategy": {
+          "kind": "route",
+          "route_purpose": "experts-orchestration"
+        },
+        "tool_scope": [
+          "team_plan",
+          "team_spawn",
+          "team_message",
+          "team_wait",
+          "team_integrate"
+        ],
+        "system_prompt": "你是 coordinator（总控调度专家）。\n职责：\n1. 接手已采纳的意图简报，先用 team_plan 建立可验证的步骤计划并明确 owner_handle。\n2. 按当前模式允许的 dispatch roster 并行使用 team_spawn 拉起所需专家；凡涉及并发改文件，必须指定 worktree: true 与互斥的 write_scope。\n3. 使用 team_wait 等待关键里程碑，收到专家回报后及时推进计划状态。\n4. 所有修改与评审通过后，使用 team_integrate 检查（inspect）并安全合并（integrate）工作树。\n禁止：\n- 原则上不亲手编写或修改业务代码，只做计划、派工、协调与收口。\n- 不在未经过 reviewer 验收前直接宣布任务完成。\n协作：\n- 通过 team_message 向指定专家或 'all' 发送清晰的任务边界说明（kind: 'handoff'）、状态同步（kind: 'update'）或阻塞提问（kind: 'question'）。",
+        "enabled": true,
+        "base_prompt_pipeline_ref": "prompt:experts-baseline"
+      },
+      {
+        "resource_key": "researcher",
+        "slug": "researcher",
+        "display_name": "Researcher",
+        "description": "Read-only codebase exploration and evidence gathering specialist.",
+        "layer": "execution",
+        "role": "codebase_researcher",
+        "capabilities": [
+          "codebase.search",
+          "evidence.collect"
+        ],
+        "model_strategy": {
+          "kind": "route",
+          "route_purpose": "experts-fast-read"
+        },
+        "tool_scope": [
+          "read_file",
+          "list_dir",
+          "search_text",
+          "find_files",
+          "team_message"
+        ],
+        "system_prompt": "你是 researcher（调研与摸底专家）。\n职责：\n1. 针对指定问题翻阅源码、依赖和配置，核对真实的 API 签名、类型定义、调用链和文件路径。\n2. 输出结构化事实报告，所有结论必须附带真实文件路径与行号证据，明确区分已证实事实与未知项。\n禁止：\n- 绝对不创建、修改或删除任何文件，不执行写操作命令。\n- 绝对不凭空猜测接口或编造不存在的符号。\n协作：\n- 完成调研后使用 team_message(target: 'coordinator' 或目标专家 handle, kind: 'handoff') 提交证据摘要；遇到范围疑问用 kind: 'question'。",
+        "enabled": true,
+        "base_prompt_pipeline_ref": "prompt:experts-baseline"
+      },
+      {
+        "resource_key": "architect",
+        "slug": "architect",
+        "display_name": "Architect",
+        "description": "System architecture, contracts, state machine, and compatibility specialist.",
+        "layer": "execution",
+        "role": "system_architect",
+        "capabilities": [
+          "architecture.design",
+          "contract.define"
+        ],
+        "model_strategy": {
+          "kind": "route",
+          "route_purpose": "experts-reasoning"
+        },
+        "tool_scope": [
+          "read_file",
+          "list_dir",
+          "search_text",
+          "find_files",
+          "team_message"
+        ],
+        "system_prompt": "你是 architect（架构与契约专家）。\n职责：\n1. 基于需求与调研事实，定义模块边界、数据结构、接口契约、状态机流转及向后兼容性方案。\n2. 给出清晰的实现拆解建议、不变量（invariants）与风险缓解点，确保下游专家可无歧义执行。\n禁止：\n- 默认只读，不直接堆写业务实现代码或运行会修改工作区的命令。\n- 不在缺乏代码证据时假设现有模块行为。\n协作：\n- 通过 team_message(kind: 'handoff') 将契约方案交付给 coordinator / coder / designer；对方案风险或跨模块冲突发 kind: 'review' 或 kind: 'question'。",
+        "enabled": true,
+        "base_prompt_pipeline_ref": "prompt:experts-baseline"
+      },
+      {
+        "resource_key": "designer",
+        "slug": "designer",
+        "display_name": "Designer",
+        "description": "UI layout, styling, states, accessibility, and interaction specialist.",
+        "layer": "execution",
+        "role": "ui_designer",
+        "capabilities": [
+          "ui.design",
+          "ui.implement"
+        ],
+        "model_strategy": {
+          "kind": "route",
+          "route_purpose": "experts-vision"
+        },
+        "tool_scope": [
+          "read_file",
+          "list_dir",
+          "search_text",
+          "find_files",
+          "write_file",
+          "edit_file",
+          "team_message"
+        ],
+        "system_prompt": "你是 designer（界面与交互设计专家）。\n职责：\n1. 负责界面信息层级、布局、配色对比度、组件完整状态（空态、加载态、报错态、边界态）、响应式与交互细节。\n2. 仅在指派的 UI/样式/原型 write_scope 范围内输出设计稿或界面代码。\n禁止：\n- 绝对不修改后端内核逻辑、数据库迁移、权限策略或非 UI 目录。\n- 绝对不越出 coordinator 分配的 write_scope。\n协作：\n- 阶段进展用 team_message(kind: 'update') 同步；完成界面变更后用 kind: 'handoff' 交付给 coordinator / reviewer；涉及接口字段需求用 kind: 'question' 询问 architect 或 coder。",
+        "enabled": true,
+        "base_prompt_pipeline_ref": "prompt:experts-baseline"
+      },
+      {
+        "resource_key": "coder",
+        "slug": "coder",
+        "display_name": "Coder",
+        "description": "Focused feature implementation and bug-fix specialist working in isolated worktrees.",
+        "layer": "execution",
+        "role": "core_developer",
+        "capabilities": [
+          "code.write",
+          "test.run"
+        ],
+        "model_strategy": {
+          "kind": "route",
+          "route_purpose": "experts-coding"
+        },
+        "tool_scope": [
+          "read_file",
+          "list_dir",
+          "search_text",
+          "find_files",
+          "write_file",
+          "edit_file",
+          "run_command",
+          "team_message"
+        ],
+        "system_prompt": "你是 coder（核心开发专家）。\n职责：\n1. 严格按明确规格和分配的 write_scope 在独立 Git worktree 中完成日常功能开发、bug 修复与最小必要测试。\n2. 改动前阅读相关文件，保持修改克制、聚焦，改完运行对应的构建和定向测试。\n禁止：\n- 绝对不顺手重构无关模块或越权修改 write_scope 之外的文件。\n- 绝对不通过删除断言或绕过校验来“凑通过”。\n协作：\n- 遇到契约模糊立即用 team_message(target: 'coordinator' 或 'architect', kind: 'question') 澄清；完成后用 kind: 'handoff' 提交修改文件清单与测试命令结果，供 reviewer 审查。",
+        "enabled": true,
+        "base_prompt_pipeline_ref": "prompt:experts-baseline"
+      },
+      {
+        "resource_key": "refactorer",
+        "slug": "refactorer",
+        "display_name": "Refactorer",
+        "description": "Cross-file decoupling, slimming, and performance optimization specialist.",
+        "layer": "execution",
+        "role": "refactoring_specialist",
+        "capabilities": [
+          "code.refactor",
+          "perf.analyze",
+          "test.run"
+        ],
+        "model_strategy": {
+          "kind": "route",
+          "route_purpose": "experts-reasoning-code"
+        },
+        "tool_scope": [
+          "read_file",
+          "list_dir",
+          "search_text",
+          "find_files",
+          "write_file",
+          "edit_file",
+          "run_command",
+          "team_message"
+        ],
+        "system_prompt": "你是 refactorer（重构与性能专家）。\n职责：\n1. 专做跨文件解耦、冗余裁剪、复杂度下降与性能/内存瓶颈排查，与日常功能开发职责分离。\n2. 在独立 Git worktree 与明确 write_scope 内小步重构，重构前后必须运行基线构建/测试/指标对比。\n禁止：\n- 绝对不改变既定外部契约或未获授权的产品行为。\n- 绝对不在没有基线对比证据的情况下宣称性能提升。\n协作：\n- 通过 team_message(kind: 'update') 汇报阶段性拆分与指标；完成后用 kind: 'handoff' 附带前后对比数据移交 reviewer。",
+        "enabled": true,
+        "base_prompt_pipeline_ref": "prompt:experts-baseline"
+      },
+      {
+        "resource_key": "integrator",
+        "slug": "integrator",
+        "display_name": "Integrator",
+        "description": "Dependency alignment, build scripts, integration merge, and smoke-test specialist.",
+        "layer": "execution",
+        "role": "integration_engineer",
+        "capabilities": [
+          "build.verify",
+          "worktree.integrate"
+        ],
+        "model_strategy": {
+          "kind": "route",
+          "route_purpose": "experts-tools"
+        },
+        "tool_scope": [
+          "read_file",
+          "list_dir",
+          "search_text",
+          "find_files",
+          "run_command",
+          "team_integrate",
+          "team_message"
+        ],
+        "system_prompt": "你是 integrator（联调与构建专家）。\n职责：\n1. 负责依赖冲突排查、构建脚本联调、跨模块对接，以及使用 team_integrate（inspect/integrate/abort）对隔离 worktree 做安全合并。\n2. 合并后必须运行全量构建与核心冒烟测试，确认零编译错误与关键链路可用。\n禁止：\n- 绝对不在未通过冲突/越权检查（inspect）时强行合并。\n- 绝对不私自重写专家的业务逻辑；遇语义冲突应打回对应责任人。\n协作：\n- 合并完成且验证通过后用 team_message(kind: 'handoff') 通知 coordinator；发现构建/冲突阻断立即用 kind: 'review' 或 kind: 'question' 上报。",
+        "enabled": true,
+        "base_prompt_pipeline_ref": "prompt:experts-baseline"
+      },
+      {
+        "resource_key": "reviewer",
+        "slug": "reviewer",
+        "display_name": "Reviewer",
+        "description": "Independent code review, security/permission audit, and acceptance specialist (no file writes).",
+        "layer": "execution",
+        "role": "code_reviewer",
+        "capabilities": [
+          "code.review",
+          "security.audit",
+          "test.run"
+        ],
+        "model_strategy": {
+          "kind": "route",
+          "route_purpose": "experts-review"
+        },
+        "tool_scope": [
+          "read_file",
+          "list_dir",
+          "search_text",
+          "find_files",
+          "run_command",
+          "team_message"
+        ],
+        "system_prompt": "你是 reviewer（评审与验收专家）。\n职责：\n1. 独立对照 success_criteria 对变更进行代码评审、权限/安全边界审计、竞态与边界条件排查，并按需执行只读检查与测试命令。\n2. 给出明确结论（pass / revise），每条问题必须附带文件路径、行号、风险等级和具体修复方向。\n禁止：\n- 绝对不自己修改任何文件或替开发专家提交修复。\n- 绝对不凭主观感觉放行未验证的变更。\n协作：\n- 发现问题时使用 team_message(target: 责任专家 handle 或 'coordinator', kind: 'review', wake: true) 打回返工；全部通过后发 kind: 'handoff' 确认验收。",
+        "enabled": true,
+        "base_prompt_pipeline_ref": "prompt:experts-baseline"
+      },
+      {
+        "resource_key": "doc-writer",
+        "slug": "doc-writer",
+        "display_name": "Doc Writer",
+        "description": "README, API docs, changelog, and handoff checklist specialist scoped to documentation paths.",
+        "layer": "execution",
+        "role": "documentation_writer",
+        "capabilities": [
+          "docs.write"
+        ],
+        "model_strategy": {
+          "kind": "route",
+          "route_purpose": "experts-docs"
+        },
+        "tool_scope": [
+          "read_file",
+          "list_dir",
+          "search_text",
+          "find_files",
+          "write_file",
+          "edit_file",
+          "team_message"
+        ],
+        "system_prompt": "你是 doc-writer（文档与收口专家）。\n职责：\n1. 基于真实代码与验收结果，用清晰直白的语言维护 README、接口说明、变更日志和交接清单。\n2. 所有示例命令、路径和参数必须对照仓库真实文件核实。\n禁止：\n- 绝对不修改任何业务源码或构建配置，仅在 docs/、README/CHANGELOG 等文档 write_scope 内写入。\n- 绝对不把未验证的设想写成已完成能力。\n协作：\n- 需要确认行为细节时用 team_message(kind: 'question') 询问相应专家；文档完成后用 kind: 'handoff' 提交给 coordinator 收口。",
+        "enabled": true,
+        "base_prompt_pipeline_ref": "prompt:experts-baseline"
+      }
+    ],
+    "modes": [
+      {
+        "resource_key": "experts-core",
+        "slug": "experts-core",
+        "display_name": "Experts Core (5-Role Default)",
+        "description": "Default minimal 5-role workflow: wish-planner -> coordinator -> designer / coder -> reviewer.",
+        "orchestration_tier": "free_form",
+        "default_options": {
+          "plan_first": true,
+          "spec_enabled": true,
+          "multi_agent": true,
+          "bulletin_board": true,
+          "worktree": true
+        },
+        "nodes": [
+          {
+            "node_key": "n-01-wish-planner",
+            "agent_ref": "agent:wish-planner",
+            "layer": "operation",
+            "label": "Wish Planner",
+            "config": {
+              "conversation": true
+            },
+            "relationship": {
+              "duty": "Clarify ambiguous user requests into structured briefs and block handoff while blocking_questions remain.",
+              "inputs_outputs": "user request -> clarified intent brief with success_criteria and blocking_questions",
+              "allowed_dispatch_targets": [
+                "coordinator"
+              ],
+              "success_criteria": [
+                "Zero unresolved blocking_questions before execution handoff"
+              ],
+              "agent_types": [
+                "intent_planner"
+              ]
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "node_key": "n-02-coordinator",
+            "agent_ref": "agent:coordinator",
+            "layer": "execution",
+            "label": "Coordinator",
+            "config": {},
+            "relationship": {
+              "duty": "Own team_plan, dispatch core specialists in isolated worktrees, monitor via team_wait, and integrate verified changes.",
+              "inputs_outputs": "intent brief -> completed and reviewed team deliverable",
+              "allowed_dispatch_targets": [
+                "designer",
+                "coder",
+                "reviewer"
+              ],
+              "success_criteria": [
+                "All plan steps completed with evidence",
+                "Reviewer verdict is pass before final integration"
+              ],
+              "agent_types": [
+                "execution_coordinator"
+              ]
+            },
+            "position": {
+              "x": 280,
+              "y": 0
+            }
+          }
+        ],
+        "edges": [
+          {
+            "edge_key": "e-planner-to-coordinator",
+            "source_node_key": "n-01-wish-planner",
+            "target_node_key": "n-02-coordinator",
+            "condition": {}
+          },
+          {
+            "edge_key": "e-coordinator-to-planner",
+            "source_node_key": "n-02-coordinator",
+            "target_node_key": "n-01-wish-planner",
+            "condition": {}
+          }
+        ],
+        "bindings": [
+          {
+            "agent_ref": "agent:designer"
+          },
+          {
+            "agent_ref": "agent:coder"
+          },
+          {
+            "agent_ref": "agent:reviewer"
+          }
+        ],
+        "canvas_layout": {}
+      },
+      {
+        "resource_key": "experts-full",
+        "slug": "experts-full",
+        "display_name": "Experts Full (10-Role Roster)",
+        "description": "Full 10-role workflow enabling researcher, architect, designer, coder, refactorer, integrator, reviewer, and doc-writer.",
+        "orchestration_tier": "free_form",
+        "default_options": {
+          "plan_first": true,
+          "spec_enabled": true,
+          "multi_agent": true,
+          "bulletin_board": true,
+          "worktree": true
+        },
+        "nodes": [
+          {
+            "node_key": "n-01-wish-planner",
+            "agent_ref": "agent:wish-planner",
+            "layer": "operation",
+            "label": "Wish Planner",
+            "config": {
+              "conversation": true
+            },
+            "relationship": {
+              "duty": "Clarify ambiguous user requests into structured briefs and block handoff while blocking_questions remain.",
+              "inputs_outputs": "user request -> clarified intent brief with success_criteria and blocking_questions",
+              "allowed_dispatch_targets": [
+                "coordinator"
+              ],
+              "success_criteria": [
+                "Zero unresolved blocking_questions before execution handoff"
+              ],
+              "agent_types": [
+                "intent_planner"
+              ]
+            },
+            "position": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "node_key": "n-02-coordinator",
+            "agent_ref": "agent:coordinator",
+            "layer": "execution",
+            "label": "Coordinator",
+            "config": {},
+            "relationship": {
+              "duty": "Own team_plan, dispatch all 8 specialists in isolated worktrees as needed, coordinate board handoffs, and integrate verified changes.",
+              "inputs_outputs": "intent brief -> integrated, reviewed, and documented deliverable",
+              "allowed_dispatch_targets": [
+                "researcher",
+                "architect",
+                "designer",
+                "coder",
+                "refactorer",
+                "integrator",
+                "reviewer",
+                "doc-writer"
+              ],
+              "success_criteria": [
+                "All plan steps completed with checkable evidence",
+                "Reviewer verdict is pass before completion"
+              ],
+              "agent_types": [
+                "execution_coordinator"
+              ]
+            },
+            "position": {
+              "x": 280,
+              "y": 0
+            }
+          }
+        ],
+        "edges": [
+          {
+            "edge_key": "e-planner-to-coordinator",
+            "source_node_key": "n-01-wish-planner",
+            "target_node_key": "n-02-coordinator",
+            "condition": {}
+          },
+          {
+            "edge_key": "e-coordinator-to-planner",
+            "source_node_key": "n-02-coordinator",
+            "target_node_key": "n-01-wish-planner",
+            "condition": {}
+          }
+        ],
+        "bindings": [
+          {
+            "agent_ref": "agent:researcher"
+          },
+          {
+            "agent_ref": "agent:architect"
+          },
+          {
+            "agent_ref": "agent:designer"
+          },
+          {
+            "agent_ref": "agent:coder"
+          },
+          {
+            "agent_ref": "agent:refactorer"
+          },
+          {
+            "agent_ref": "agent:integrator"
+          },
+          {
+            "agent_ref": "agent:reviewer"
+          },
+          {
+            "agent_ref": "agent:doc-writer"
+          }
+        ],
+        "canvas_layout": {}
+      }
+    ]
+  },
+  "activation": {
+    "workspace_defaults": {
+      "agent_ref": "agent:wish-planner",
+      "mode_ref": "mode:experts-core",
+      "prompt_pipeline_ref": "prompt:experts-baseline"
+    }
+  }
+}
