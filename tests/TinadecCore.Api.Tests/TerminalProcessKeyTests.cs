@@ -55,7 +55,7 @@ public sealed class TerminalProcessKeyTests : IDisposable
         catch (UnauthorizedAccessException) { }
     }
 
-    [Fact]
+    [TinadecToolsBinaryFact]
     public async Task ControlCall_UnderContextDrift_StaysOnTheChildThatCreatedTheSession()
     {
         var runId = Guid.NewGuid().ToString();
@@ -86,7 +86,7 @@ public sealed class TerminalProcessKeyTests : IDisposable
         Assert.Equal(TinadecToolsProcessManager.ComputeProcessKey(_workspaceRoot, created), ownedKey);
     }
 
-    [Fact]
+    [TinadecToolsBinaryFact]
     public async Task ControlCall_WhenTheRunOwnsNoChild_KeepsTheOrdinaryContextResolution()
     {
         // A host restart clears the owned-key map, and the authoritative sessions live in

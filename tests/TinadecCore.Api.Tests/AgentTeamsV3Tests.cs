@@ -64,7 +64,7 @@ public sealed class AgentTeamsV3Tests : IAsyncLifetime
         }
     }
 
-    [Fact]
+    [GraphSeedPackFact]
     public async Task AsyncActorLoop_DeliversLiveMessageMidTurn_AndSettlesFastTeammateWithoutWaitingForSlowSibling()
     {
         var workspace = Path.Combine(_root, "ws-async-actor");
@@ -181,7 +181,7 @@ public sealed class AgentTeamsV3Tests : IAsyncLifetime
         Assert.Contains(chunks, c => c.GetProperty("kind").GetString() == "done");
     }
 
-    [Fact]
+    [GraphSeedPackFact]
     public async Task SingleTeammateAwaitingApproval_SuspendsOnlyItself_WhileSiblingTeammatesFinishConcurrently()
     {
         var workspace = Path.Combine(_root, "ws-approval-isolation");
@@ -256,7 +256,7 @@ public sealed class AgentTeamsV3Tests : IAsyncLifetime
         Assert.Contains(chunks, c => c.GetProperty("kind").GetString() == "done");
     }
 
-    [Fact]
+    [GraphSeedPackFact]
     public async Task SeniorTeammatesWithTeamSpawn_AndResumedTeammates_ExecuteConcurrentlyInActorPool()
     {
         var workspace = Path.Combine(_root, "ws-senior-concurrency");
@@ -338,7 +338,7 @@ public sealed class AgentTeamsV3Tests : IAsyncLifetime
             $"Expected >= 2 senior teammates with team_spawn & ToolTurns.Count > 0 executing concurrently, observed {maxObservedConcurrentSeniors}.");
     }
 
-    [Fact]
+    [GraphSeedPackFact]
     public async Task ClaimableTaskBoard_AtomicConcurrentClaimPreventsDoubleAssignment_UnlocksDownstreamAndBridgesMcp()
     {
         var workspace = Path.Combine(_root, "ws-task-board");
@@ -507,7 +507,7 @@ public sealed class AgentTeamsV3Tests : IAsyncLifetime
         Assert.Equal("persistent-worker", finalBoard.Tasks.Single(t => t.Id == "open-2").ClaimedBy);
     }
 
-    [Fact]
+    [GraphSeedPackFact]
     public async Task DirectHumanTeammateControl_SteerRunningAndSleepingTeammates_AndIndependentPauseResume()
     {
         var workspace = Path.Combine(_root, "ws-direct-control");

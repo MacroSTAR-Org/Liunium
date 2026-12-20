@@ -134,7 +134,12 @@ public sealed class GitTopologyTests
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
         {
             var candidate = Path.Combine(
-                directory.FullName, "TinadecCore", "tests", "TinadecCore.Api.Tests", "Fixtures", "bootstrap-pack.json");
+                directory.FullName, "tests", "TinadecCore.Api.Tests", "Fixtures", "bootstrap-pack.json");
+            if (!File.Exists(candidate))
+            {
+                candidate = Path.Combine(
+                    directory.FullName, "TinadecCore", "tests", "TinadecCore.Api.Tests", "Fixtures", "bootstrap-pack.json");
+            }
             if (!File.Exists(candidate)) continue;
             using var document = JsonDocument.Parse(File.ReadAllText(candidate));
             var resources = document.RootElement.GetProperty("resources");

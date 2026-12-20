@@ -62,7 +62,7 @@ public sealed class StorageScopeApiTests : IAsyncLifetime
         Assert.Contains(aggregate.EnumerateArray(), x => x.GetProperty("id").GetString() == session.GetProperty("id").GetString() && x.GetProperty("storage_id").GetString() == a.GetProperty("storage_id").GetString());
     }
 
-    [Fact]
+    [GraphSeedPackFact]
     public async Task AgentPacksAreGlobal_AndAProjectSessionUsesTheUsersPublishedMode()
     {
         using var client = _factory!.CreateClient();

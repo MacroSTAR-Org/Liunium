@@ -141,7 +141,6 @@ public sealed class TinadecConfigToolGateway : ITinadecConfigToolGateway, IConte
             if (string.Equals(toolId, CoreVirtualToolPolicy.TinadecPromptApplyToolId, StringComparison.OrdinalIgnoreCase)) return await PromptApplyAsync(scope, wire, ct).ConfigureAwait(false);
             if (string.Equals(toolId, CoreVirtualToolPolicy.TinadecModelProfileApplyToolId, StringComparison.OrdinalIgnoreCase)) return await ModelProfileApplyAsync(scope, wire, ct).ConfigureAwait(false);
             if (CoreVirtualToolPolicy.IsTinadecContextMemoryApply(toolId)) return await ContextMemoryApplyAsync(scope, wire, ct).ConfigureAwait(false);
-            if (CoreVirtualToolPolicy.IsTinadecUpdateUiPreferences(toolId)) return await UpdateUiPreferencesAsync(wire, ct).ConfigureAwait(false);
             return Fail(wire, "unknown_tool", $"No workbench configuration tool named '{toolId}'.");
         }
         catch (ToolSettingsException exception)

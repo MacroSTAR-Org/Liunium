@@ -79,12 +79,6 @@ public static class CoreTinadecConfigTools
             + "recall_fidelity, evolution_mode, core_markdown_max_tokens, companion_can_write_project_memory) or "
             + "add, supersede, revoke, or 1-click revert structured durable memory items.",
             ContextMemoryApplySchema, requiresApproval: false, risk: "high", retrySafety: "unsafe", confirmation: []),
-        CoreVirtualToolPolicy.TinadecUpdateUiPreferencesToolId => Entry(
-            CoreVirtualToolPolicy.TinadecUpdateUiPreferencesToolId,
-            "Update user-level [appearance] and [interaction] UI preferences in preferences.toml "
-            + "(theme, accent, custom_accent_hex, panel_effect, panel_preset, panel_opacity, panel_blur, panel_saturation, workspace_view, workspace_folder_tone, "
-            + "workspace_drop_action, spatial_promote_mode, reduced_motion, or reset_defaults) and hot-broadcast to connected Desktop clients.",
-            UpdateUiPreferencesSchema, requiresApproval: false, risk: "medium", retrySafety: "safe", confirmation: []),
         _ => throw new InvalidOperationException($"No tinadec configuration tool named '{toolId}'."),
     };
 
@@ -191,28 +185,4 @@ public static class CoreTinadecConfigTools
         "\"expected_content_hash\":{\"type\":\"string\",\"description\":\"Optional optimistic SHA-256 hash when updating policy.\"}," +
         "\"payload\":{\"type\":\"object\",\"description\":\"Optional alias for policy or memory object fields.\"}" +
         "},\"required\":[\"action\"],\"additionalProperties\":false}";
-
-    private const string UpdateUiPreferencesSchema =
-        "{\"type\":\"object\",\"properties\":{" +
-        "\"appearance\":{\"type\":\"object\",\"properties\":{" +
-        "\"theme\":{\"type\":\"string\",\"enum\":[\"dark\",\"light\",\"system\"]}," +
-        "\"accent\":{\"type\":\"string\",\"enum\":[\"monochrome\",\"warm\",\"dynamic\",\"custom\",\"blue\",\"green\",\"orange\",\"purple\",\"pink\",\"red\",\"cyan\",\"yellow\"]}," +
-        "\"custom_accent_hex\":{\"type\":\"string\",\"pattern\":\"^#[0-9a-fA-F]{6}$\"}," +
-        "\"panel_effect\":{\"type\":\"string\",\"enum\":[\"solid\",\"translucent\",\"blur\",\"opaque\"]}," +
-        "\"panel_preset\":{\"type\":\"string\",\"enum\":[\"solid\",\"frosted\",\"crystal\",\"mica\",\"translucent\",\"custom\"]}," +
-        "\"panel_opacity\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":100}," +
-        "\"panel_blur\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":32}," +
-        "\"panel_saturation\":{\"type\":\"integer\",\"minimum\":100,\"maximum\":200}," +
-        "\"workspace_view\":{\"type\":\"string\",\"enum\":[\"grid\",\"list\"]}," +
-        "\"workspace_folder_tone\":{\"type\":\"string\",\"enum\":[\"amber\",\"teal\",\"sky\",\"coral\",\"frost\"]}" +
-        "},\"additionalProperties\":false}," +
-        "\"interaction\":{\"type\":\"object\",\"properties\":{" +
-        "\"workspace_drop_action\":{\"type\":\"string\",\"enum\":[\"link\",\"copy\",\"ask\"]}," +
-        "\"spatial_promote_mode\":{\"type\":\"string\",\"enum\":[\"merge\",\"split\",\"parent_children\",\"merge_single\",\"split_many\",\"parent_with_children\"]}," +
-        "\"reduced_motion\":{\"type\":\"string\",\"enum\":[\"system\",\"on\",\"off\"]}" +
-        "},\"additionalProperties\":false}," +
-        "\"reset_defaults\":{\"type\":\"boolean\",\"description\":\"When true, resets preferences.toml to canonical defaults before applying any supplied fields.\"}," +
-        "\"expected_content_hash\":{\"type\":\"string\",\"description\":\"Optional optimistic sha256:<hex> content_hash from tinadec_inspect or tinadec://ui-preferences.\"}," +
-        "\"project_id\":{\"type\":\"string\",\"description\":\"Optional host scope project GUID (ignored for user-level preferences.toml).\"}" +
-        "},\"additionalProperties\":false}";
 }
