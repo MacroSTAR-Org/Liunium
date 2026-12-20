@@ -250,8 +250,8 @@ public sealed class ApiEndpointTests : IClassFixture<ApiEndpointFactory>
         public ToolLayerReadinessFactory()
         {
             Directory.CreateDirectory(_root);
-            WorkspaceRoot = Path.Combine(_root, "workspace");
-            Directory.CreateDirectory(WorkspaceRoot);
+            Directory.CreateDirectory(Path.Combine(_root, "workspace"));
+            WorkspaceRoot = ApiTestStorage.ValidateTemporaryPath(Path.Combine(_root, "workspace"));
             Registry = new WorkspaceBoundToolRegistry(WorkspaceRoot);
         }
 
