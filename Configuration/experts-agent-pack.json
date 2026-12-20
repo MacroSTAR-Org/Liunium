@@ -348,9 +348,7 @@
               "success_criteria": [
                 "Zero unresolved blocking_questions before execution handoff"
               ],
-              "agent_types": [
-                "intent_planner"
-              ]
+              "agent_types": []
             },
             "position": {
               "x": 0,
@@ -376,7 +374,9 @@
                 "Reviewer verdict is pass before final integration"
               ],
               "agent_types": [
-                "execution_coordinator"
+                "designer",
+                "coder",
+                "reviewer"
               ]
             },
             "position": {
@@ -443,9 +443,7 @@
               "success_criteria": [
                 "Zero unresolved blocking_questions before execution handoff"
               ],
-              "agent_types": [
-                "intent_planner"
-              ]
+              "agent_types": []
             },
             "position": {
               "x": 0,
@@ -476,7 +474,14 @@
                 "Reviewer verdict is pass before completion"
               ],
               "agent_types": [
-                "execution_coordinator"
+                "researcher",
+                "architect",
+                "designer",
+                "coder",
+                "refactorer",
+                "integrator",
+                "reviewer",
+                "doc-writer"
               ]
             },
             "position": {
