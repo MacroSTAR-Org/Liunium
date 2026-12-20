@@ -2,9 +2,9 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using TinadecCore.DmaEA;
+using Liunium.DmaEA;
 
-namespace TinadecCore.AspNetCore.Endpoints;
+namespace Liunium.AspNetCore.Endpoints;
 
 /// <summary>
 /// Session-scoped structured plan CRUD, phase/step PATCH updates, and explicit

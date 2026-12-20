@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// Provides agent skills from the skill catalog.

@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.AI;
 
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>Per-model inference settings stored in the immutable provider version, never in credentials.</summary>
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]

@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// The five interface locales the desktop ships. Locale is frozen at admission so

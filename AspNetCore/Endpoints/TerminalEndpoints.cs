@@ -1,9 +1,9 @@
 using System.Text.Json;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
-using TinadecCore.Tools;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
+using Liunium.Tools;
 
-namespace TinadecCore.AspNetCore.Endpoints;
+namespace Liunium.AspNetCore.Endpoints;
 
 /// <summary>
 /// Terminal session control for the Desktop panel. Sessions are created by the

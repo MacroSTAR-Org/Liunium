@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
-using TinadecCore.Models;
+using Liunium.Models;
 
-namespace TinadecCore.Storage.Migrations.Sqlite;
+namespace Liunium.Storage.Migrations.Sqlite;
 
 /// <summary>Sqlite counterpart of the PostgreSql ModelHealth migration.</summary>
 [DbContext(typeof(ModelControlDbContext))]

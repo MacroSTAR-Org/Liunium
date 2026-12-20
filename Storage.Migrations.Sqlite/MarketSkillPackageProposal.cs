@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
-using TinadecCore.Skills;
+using Liunium.Skills;
 
-namespace TinadecCore.Storage.Migrations.Sqlite;
+namespace Liunium.Storage.Migrations.Sqlite;
 [DbContext(typeof(IntegrationDbContext))]
 [Migration("202610090002_MarketSkillPackageProposal")]
 public sealed class MarketSkillPackageProposal : Migration

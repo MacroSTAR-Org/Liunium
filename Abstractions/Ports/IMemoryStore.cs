@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// Manages agent memory scope, retention policy, and provenance.

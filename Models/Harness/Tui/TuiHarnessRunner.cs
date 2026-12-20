@@ -1,9 +1,9 @@
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Channels;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.Models.Harness.Tui;
+namespace Liunium.Models.Harness.Tui;
 
 internal sealed record TuiTurnRequest(
     string FileName,

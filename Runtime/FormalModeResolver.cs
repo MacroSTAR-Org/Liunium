@@ -4,11 +4,11 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.AgentConfiguration;
-using TinadecCore.Contracts.Dtos;
+using Liunium.Abstractions.Ports;
+using Liunium.AgentConfiguration;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 internal sealed class FormalModeResolver : IFormalModeResolver
 {

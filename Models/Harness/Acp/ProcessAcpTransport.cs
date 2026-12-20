@@ -3,7 +3,7 @@ using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
-namespace TinadecCore.Models.Harness.Acp;
+namespace Liunium.Models.Harness.Acp;
 
 /// <summary>
 /// Spawns a harness as a stdio ACP server and hands its three streams to the protocol layer.

@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespace TinadecCore.Abstractions;
+namespace Liunium.Abstractions;
 
 /// <summary>
 /// Each business module implements this to register its services and descriptor.

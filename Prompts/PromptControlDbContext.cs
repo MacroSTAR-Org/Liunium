@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Persistence;
+using Liunium.Persistence;
 
-namespace TinadecCore.Prompts;
+namespace Liunium.Prompts;
 
 public sealed class PromptControlDbContext : ConfigurationProjectionDbContext
 {

@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <RootNamespace>Liunium.Persistence</RootNamespace>
+    <Description>Shared database abstraction: EF Core LINQ surface with SQLite (default) and PostgreSQL providers.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Abstractions\Liunium.Abstractions.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Governance keeps its own duplicate-key compare-and-set around lease consumption and approval
+         minting. It has to ask the same "is this a lock conflict or a real duplicate?" question the
+         retry helper asks, so the predicate is shared rather than reimplemented and drifting. -->
+    <InternalsVisibleTo Include="Liunium.Governance" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="Pgvector" />
+    <PackageReference Include="Pgvector.EntityFrameworkCore" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" />
+    <PackageReference Include="sqlite-vec" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+    <PackageReference Include="Tomlyn" />
+  </ItemGroup>
+
+</Project>

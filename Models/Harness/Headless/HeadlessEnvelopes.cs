@@ -1,8 +1,8 @@
 using System.Text.Json;
 using Microsoft.Extensions.AI;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.Models.Harness.Headless;
+namespace Liunium.Models.Harness.Headless;
 
 /// <summary>
 /// Reads one vendor's headless stdout and says what the harness answered.

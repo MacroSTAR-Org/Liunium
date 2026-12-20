@@ -1,9 +1,9 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using TinadecCore.Contracts.Dtos;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// Resolves the trusted TinadecTools manifest for a run admission.  The resolver

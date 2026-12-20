@@ -3,12 +3,12 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Abstractions;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Events;
-using TinadecCore.Persistence;
+using Liunium.Abstractions;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Events;
+using Liunium.Persistence;
 
-namespace TinadecCore.Lifecycle;
+namespace Liunium.Lifecycle;
 
 public sealed class StorageLifecycleService : IStorageMigrationParticipant, IRunStreamPublicationSource
 {
@@ -1698,7 +1698,7 @@ public sealed record RunStartOptions(
     string? ParentTaskId = null,
     string RunKind = "root");
 
-// RunStatusMachine lives in TinadecCore.Abstractions (shared Contracts/Abstractions
+// RunStatusMachine lives in Liunium.Abstractions (shared Contracts/Abstractions
 // layer, plan §3.3 item 3); Lifecycle consumes the shared rules without a local copy.
 
 public sealed class StorageDiagnostics

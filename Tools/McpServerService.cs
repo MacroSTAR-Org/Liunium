@@ -3,10 +3,10 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Configuration;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.Tools;
+namespace Liunium.Tools;
 
 /// <summary>
 /// Canonical Core MCP server management service unifying <c>/api/v1/mcp/servers</c>,

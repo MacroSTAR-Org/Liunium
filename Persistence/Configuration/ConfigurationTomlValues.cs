@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Tomlyn.Model;
 
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 /// <summary>Maps explicit native editing values to internal JSON projections; JSON null is never a TOML value.</summary>
 public static class ConfigurationTomlValues

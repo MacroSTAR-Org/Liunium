@@ -1,7 +1,7 @@
 using Microsoft.Extensions.AI;
-using TinadecCore.Contracts.Dtos;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// Produces a ContextPack with evidence, sources, and token budget.

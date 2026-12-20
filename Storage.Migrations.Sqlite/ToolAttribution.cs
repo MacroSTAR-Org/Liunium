@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
-using TinadecCore.Lifecycle;
+using Liunium.Lifecycle;
 
-namespace TinadecCore.Storage.Migrations.Sqlite;
+namespace Liunium.Storage.Migrations.Sqlite;
 
 /// <summary>
 /// B5 tool attribution: what happened to a call beyond its transport status. Nullable on

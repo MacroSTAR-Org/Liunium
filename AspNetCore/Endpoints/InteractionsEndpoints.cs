@@ -4,17 +4,17 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.AgentConfiguration;
-using TinadecCore.Contracts.Dtos;
-using TinadecCore.Contracts.Events;
-using TinadecCore.DmaEA;
-using TinadecCore.Lifecycle;
-using TinadecCore.Memory;
-using TinadecCore.Persistence;
-using TinadecCore.Runtime;
+using Liunium.Abstractions.Ports;
+using Liunium.AgentConfiguration;
+using Liunium.Contracts.Dtos;
+using Liunium.Contracts.Events;
+using Liunium.DmaEA;
+using Liunium.Lifecycle;
+using Liunium.Memory;
+using Liunium.Persistence;
+using Liunium.Runtime;
 
-namespace TinadecCore.AspNetCore.Endpoints;
+namespace Liunium.AspNetCore.Endpoints;
 
 public static class InteractionsEndpoints
 {
@@ -552,7 +552,7 @@ public static class InteractionsEndpoints
         // A session that has said nothing yet takes the conversation identity of the mode its
         // first message is sent in. Revision 0 is the cheap pre-check (every append bumps it);
         // the store re-checks for messages before it writes.
-        TinadecCore.Runtime.ConversationIdentityResolver.ConversationIdentity? resolvedIdentity = null;
+        Liunium.Runtime.ConversationIdentityResolver.ConversationIdentity? resolvedIdentity = null;
         if (modeVersionId.HasValue)
         {
             await using var cfg = await cfgFactory.CreateDbContextAsync(ct);
@@ -562,9 +562,9 @@ public static class InteractionsEndpoints
                 .FirstOrDefaultAsync(ct);
             var definitions = await cfg.AgentDefinitions.AsNoTracking()
                 .Where(x => x.TenantId == session.TenantId && x.WorkspaceId == session.WorkspaceId)
-                .Select(x => new TinadecCore.Runtime.ConversationIdentityResolver.DefinitionInput(x.Id, x.Slug, x.Layer, x.CapabilitiesJson))
+                .Select(x => new Liunium.Runtime.ConversationIdentityResolver.DefinitionInput(x.Id, x.Slug, x.Layer, x.CapabilitiesJson))
                 .ToListAsync(ct);
-            resolvedIdentity = TinadecCore.Runtime.ConversationIdentityResolver.Resolve(snapshotJson, definitions);
+            resolvedIdentity = Liunium.Runtime.ConversationIdentityResolver.Resolve(snapshotJson, definitions);
         }
         var identityDiffers = resolvedIdentity is not null
             && !string.Equals(resolvedIdentity.TemplateSlug, session.ConversationTemplateSlug, StringComparison.OrdinalIgnoreCase);

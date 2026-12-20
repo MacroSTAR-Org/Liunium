@@ -1,9 +1,9 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using TinadecCore.Contracts.Dtos;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// What a finished tool call returned, cut down to something a conversation feed can

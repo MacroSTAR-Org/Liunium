@@ -1,6 +1,6 @@
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.Governance;
+namespace Liunium.Governance;
 
 /// <summary>
 /// Auto-approve policy: when enabled, a non-agent non-human decision path

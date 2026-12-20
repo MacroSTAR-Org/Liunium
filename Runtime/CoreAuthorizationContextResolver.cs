@@ -1,12 +1,12 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.AgentConfiguration;
-using TinadecCore.DmaEA;
-using TinadecCore.Persistence;
-using TinadecCore.Tools;
+using Liunium.Abstractions.Ports;
+using Liunium.AgentConfiguration;
+using Liunium.DmaEA;
+using Liunium.Persistence;
+using Liunium.Tools;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 /// <summary>
 /// Resolves authorization facts from the admitted run and its immutable snapshots.
@@ -257,7 +257,7 @@ internal sealed class CoreAuthorizationContextResolver : IAuthorizationContextRe
         CapabilityClaim claim,
         CapabilityClaim? resourceClaim,
         string? workspaceRoot,
-        TinadecCore.Contracts.Dtos.ToolExecutionContextDto? toolContext,
+        Liunium.Contracts.Dtos.ToolExecutionContextDto? toolContext,
         CancellationToken cancellationToken)
     {
         if (IsCoreReservedClaim(claim.Resource))

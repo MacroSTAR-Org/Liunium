@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions;
+namespace Liunium.Abstractions;
 
 /// <summary>Single vocabulary for agent layers shared by configuration and evolution.</summary>
 public static class AgentLayerNames

@@ -1,7 +1,7 @@
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Models.Harness.Acp;
+using Liunium.Abstractions.Ports;
+using Liunium.Models.Harness.Acp;
 
-namespace TinadecCore.Models.Harness;
+namespace Liunium.Models.Harness;
 
 /// <summary>
 /// Proves a harness can actually speak ACP, the way an ACP session can be proved: spawn it, complete

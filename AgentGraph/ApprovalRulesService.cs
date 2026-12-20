@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.AgentGraph;
+namespace Liunium.AgentGraph;
 
 /// <summary>
 /// Standing approvals a person gave, over the durable rule rows (todo E7). The session (or workspace)

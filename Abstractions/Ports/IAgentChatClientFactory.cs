@@ -1,6 +1,6 @@
 using Microsoft.Extensions.AI;
 
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// The seam for obtaining chat clients. Production resolves the configured route from

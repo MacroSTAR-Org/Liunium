@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// Loop detection and budget enforcement.
@@ -54,7 +54,7 @@ public sealed class LoopGuardDecision
     public string? Reason { get; init; }
 
     /// <summary>
-    /// <see cref="TinadecCore.Abstractions.RunErrorTaxonomy"/> category for the
+    /// <see cref="Liunium.Abstractions.RunErrorTaxonomy"/> category for the
     /// veto, so callers can report "why it stopped" without parsing prose.
     /// Null on an allow decision.
     /// </summary>

@@ -2,7 +2,7 @@ using System.Text.Json;
 using Npgsql;
 using Pgvector;
 
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 internal sealed class PostgresProjectVectorDatabase : IProjectVectorDatabase, IDisposable
 {

@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions;
+namespace Liunium.Abstractions;
 
 /// <summary>
 /// Single source of truth for recovery semantics (plan §4.3 item 5). One policy

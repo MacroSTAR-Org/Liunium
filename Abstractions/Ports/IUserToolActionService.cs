@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// Durable user-originated tool transport. User actions intentionally do not

@@ -2,14 +2,14 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Abstractions;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
-using TinadecCore.Lifecycle;
-using TinadecCore.Persistence;
-using TinadecCore.Tools;
+using Liunium.Abstractions;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
+using Liunium.Lifecycle;
+using Liunium.Persistence;
+using Liunium.Tools;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 /// <summary>
 /// Implements the explicit user tool transport. It shares the governance PDP,

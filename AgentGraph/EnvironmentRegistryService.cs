@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.AgentGraph;
+namespace Liunium.AgentGraph;
 
 /// <summary>
 /// The environment registry over the workspace's rows and the resource ledger (todo E1). A slot is an

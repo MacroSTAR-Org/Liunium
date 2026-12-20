@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// Bounded snapshot of a project's living instructions and <c>notes.md</c> decisions
@@ -11,8 +11,8 @@ public sealed record ProjectLivingContextSnapshot(
     long NotesRevision);
 
 /// <summary>
-/// Port allowing <c>TinadecCore.Context</c> to read bounded project instructions and
-/// living <c>notes.md</c> context without referencing <c>TinadecCore.Runtime</c> or <c>TinadecCore.Memory</c>.
+/// Port allowing <c>Liunium.Context</c> to read bounded project instructions and
+/// living <c>notes.md</c> context without referencing <c>Liunium.Runtime</c> or <c>Liunium.Memory</c>.
 /// </summary>
 public interface IProjectNotesContextReader
 {

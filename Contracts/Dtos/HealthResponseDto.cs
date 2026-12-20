@@ -1,4 +1,4 @@
-namespace TinadecCore.Contracts.Dtos;
+namespace Liunium.Contracts.Dtos;
 
 /// <summary>
 /// Health check response matching the legacy {name, status, version, time} structure.

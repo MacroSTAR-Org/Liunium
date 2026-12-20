@@ -1,6 +1,6 @@
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.Lifecycle;
+namespace Liunium.Lifecycle;
 
 /// <summary>Snapshots one exact-file grant without widening authority to its parent directory.</summary>
 internal sealed class FileWorkspaceSnapshotProvider : IWorkspaceSnapshotProvider

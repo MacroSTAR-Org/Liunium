@@ -2,10 +2,10 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.AspNetCore.Endpoints;
+namespace Liunium.AspNetCore.Endpoints;
 
 public static class LifecycleHooksEndpoints
 {

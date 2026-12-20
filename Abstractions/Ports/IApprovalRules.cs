@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>The two kinds of standing approval a person can give (todo E7).</summary>
 public static class ApprovalRuleKinds

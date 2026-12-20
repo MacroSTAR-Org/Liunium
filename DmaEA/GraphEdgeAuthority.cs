@@ -1,4 +1,4 @@
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 /// <summary>
 /// Pure dispatch authority for declared-graph tiers:

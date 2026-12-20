@@ -4,12 +4,12 @@ using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using TinadecCore.Abstractions;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
-using TinadecCore.Persistence;
+using Liunium.Abstractions;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
+using Liunium.Persistence;
 
-namespace TinadecCore.Tools;
+namespace Liunium.Tools;
 
 /// <summary>
 /// Manages one TinadecTools child process per workspace root, speaking the

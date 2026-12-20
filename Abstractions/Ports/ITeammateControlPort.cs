@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 public sealed class TeammateControlException(int statusCode, string code, string message) : Exception(message)
 {

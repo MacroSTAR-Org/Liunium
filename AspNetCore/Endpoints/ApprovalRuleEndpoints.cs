@@ -1,7 +1,7 @@
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.AspNetCore.Endpoints;
+namespace Liunium.AspNetCore.Endpoints;
 
 /// <summary>
 /// Standing approvals a person gave (todo E7): command prefixes ("commands that start with this are

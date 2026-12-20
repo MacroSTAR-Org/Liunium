@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace TinadecCore.Lifecycle;
+namespace Liunium.Lifecycle;
 
 public sealed class LifecycleDbContext : DbContext
 {

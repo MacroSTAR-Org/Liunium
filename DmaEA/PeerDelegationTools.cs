@@ -1,14 +1,14 @@
 using System.Text.Json;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 /// <summary>
 /// Wave 3 cross-device Multi-Agent orchestration primitives (<c>peer_list_nodes</c>,
 /// <c>peer_delegate_task</c>, <c>peer_read_task</c>, <c>peer_wait_tasks</c>, <c>peer_cancel_task</c>).
 ///
-/// Architectural boundary invariant: <c>TinadecCore.DmaEA</c> never references <c>TinadecCore.Peers</c>;
+/// Architectural boundary invariant: <c>Liunium.DmaEA</c> never references <c>Liunium.Peers</c>;
 /// all cross-device coordination flows exclusively through <see cref="IPeerDelegationCoordinator"/>.
 /// </summary>
 public static class PeerDelegationTools

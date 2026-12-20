@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 /// <summary>Model caches cannot alias two independently mounted PostgreSQL scopes.</summary>
 public sealed class ScopeModelCacheKeyFactory : IModelCacheKeyFactory

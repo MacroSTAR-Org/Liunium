@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.AI;
 
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// Manages model provider instances, credentials, routing, capabilities,
@@ -51,7 +51,7 @@ public sealed class ModelReadiness
 }
 
 /// <summary>
-/// Provider-neutral token accounting persisted by TinadecCore. Framework-specific
+/// Provider-neutral token accounting persisted by Liunium. Framework-specific
 /// usage objects are normalized into this type inside the Harness adapter.
 /// </summary>
 public sealed record ModelUsage(

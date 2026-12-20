@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 /// <summary>Immutable agent profile projection consumed by the orchestrator.</summary>
 public sealed class AgentDefinition

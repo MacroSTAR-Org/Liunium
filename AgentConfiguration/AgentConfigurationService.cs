@@ -2,11 +2,11 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Abstractions;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Persistence;
+using Liunium.Abstractions;
+using Liunium.Abstractions.Ports;
+using Liunium.Persistence;
 
-namespace TinadecCore.AgentConfiguration;
+namespace Liunium.AgentConfiguration;
 
 /// <summary>Durable draft/version boundary for the agent center.</summary>
 public interface IAgentConfigurationService

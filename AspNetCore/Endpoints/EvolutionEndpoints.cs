@@ -1,13 +1,13 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.AgentConfiguration;
-using TinadecCore.Context;
-using TinadecCore.Contracts.Dtos;
-using TinadecCore.DmaEA;
+using Liunium.Abstractions.Ports;
+using Liunium.AgentConfiguration;
+using Liunium.Context;
+using Liunium.Contracts.Dtos;
+using Liunium.DmaEA;
 
-namespace TinadecCore.AspNetCore.Endpoints;
+namespace Liunium.AspNetCore.Endpoints;
 
 /// <summary>
 /// Agent and Context evolution surface: human-reviewed candidate &amp; policy proposal flows.
@@ -26,7 +26,7 @@ public static class EvolutionEndpoints
 
     public static IEndpointRouteBuilder MapEvolutionEndpoints(this IEndpointRouteBuilder app)
     {
-        // Ensure TinadecCore.Context module initializer registers ContextPolicyProposalService factory.
+        // Ensure Liunium.Context module initializer registers ContextPolicyProposalService factory.
         _ = typeof(ContextPolicyProposalService);
 
         app.MapGet("/api/v1/agent-evolution/proposals", async (string? status, IAgentInstanceService instances, CancellationToken ct) =>

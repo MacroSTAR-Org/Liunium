@@ -1,6 +1,6 @@
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 /// <summary>
 /// Renders the run's plan ledger (B2) as context evidence for an execution-layer worker. The

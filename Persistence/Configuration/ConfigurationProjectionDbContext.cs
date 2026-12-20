@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 /// <summary>
 /// Configuration writes commit to the scope TOML before updating its disposable query projection.

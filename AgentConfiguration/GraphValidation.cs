@@ -1,8 +1,8 @@
 using System.Text;
 using System.Text.Json;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.AgentConfiguration;
+namespace Liunium.AgentConfiguration;
 
 /// <summary>
 /// Shared mode-graph validation for both publish paths (pack admission and manual

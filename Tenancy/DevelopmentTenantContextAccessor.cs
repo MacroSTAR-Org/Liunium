@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Options;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.Tenancy;
+namespace Liunium.Tenancy;
 
 internal sealed class DevelopmentTenantContextAccessor : ITenantContextAccessor
 {

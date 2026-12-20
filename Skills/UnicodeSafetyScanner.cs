@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace TinadecCore.Skills;
+namespace Liunium.Skills;
 
 public sealed record UnicodeFinding(
     string Category,

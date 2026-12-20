@@ -1,6 +1,6 @@
-using TinadecCore.Contracts.Dtos;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>Communication authority. Actors are checked against the verified request principal on every operation.</summary>
 public interface ITinaChatService

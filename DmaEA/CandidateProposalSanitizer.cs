@@ -1,7 +1,7 @@
 using System.Text.Json;
-using TinadecCore.Abstractions;
+using Liunium.Abstractions;
 
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 internal sealed record SanitizedCandidateProposal(
     Dictionary<string, object?> Payload,

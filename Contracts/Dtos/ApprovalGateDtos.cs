@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace TinadecCore.Contracts.Dtos;
+namespace Liunium.Contracts.Dtos;
 
 /// <summary>
 /// The delegated gates of one approval (architecture §7.2): who was asked, in what order, what each

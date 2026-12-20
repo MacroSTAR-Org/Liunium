@@ -2,11 +2,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 using Tomlyn;
 using Tomlyn.Model;
 
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 internal sealed class ConfigurationProjectionDocumentValidator(string id, IEnumerable<IConfigurationProjectionSource> sources) : IConfigurationDocumentValidator
 {

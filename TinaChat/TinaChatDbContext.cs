@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace TinadecCore.TinaChat;
+namespace Liunium.TinaChat;
 
 public sealed class TinaChatDbContext(DbContextOptions<TinaChatDbContext> options) : DbContext(options)
 {

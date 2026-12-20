@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// What a member is in its organization. The role decides the default edges of the graph a member

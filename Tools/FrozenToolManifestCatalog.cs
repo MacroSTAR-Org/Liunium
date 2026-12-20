@@ -1,6 +1,6 @@
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.Tools;
+namespace Liunium.Tools;
 
 /// <summary>
 /// Bridges DmaEA's persisted agent grants with the run-frozen manifest.  This is

@@ -1,10 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using TinadecCore.Abstractions;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Persistence;
+using Liunium.Abstractions;
+using Liunium.Abstractions.Ports;
+using Liunium.Persistence;
 
-namespace TinadecCore.TinaChat;
+namespace Liunium.TinaChat;
 
 public sealed class TinaChatModuleRegistrar : IModuleRegistrar
 {

@@ -1,0 +1,37 @@
+<Solution>
+  <Folder Name="/src/foundation/">
+    <Project Path="Contracts/Liunium.Contracts.csproj" />
+    <Project Path="Abstractions/Liunium.Abstractions.csproj" />
+    <Project Path="Persistence/Liunium.Persistence.csproj" />
+    <Project Path="Tenancy/Liunium.Tenancy.csproj" />
+    <Project Path="AgentConfiguration/Liunium.AgentConfiguration.csproj" />
+    <Project Path="Storage.Migrations.Sqlite/Liunium.Storage.Migrations.Sqlite.csproj" />
+    <Project Path="Strategies/Liunium.Strategies.fsproj" />
+  </Folder>
+  <Folder Name="/src/modules/">
+    <Project Path="DmaEA/Liunium.DmaEA.csproj" />
+    <Project Path="Models/Liunium.Models.csproj" />
+    <Project Path="Context/Liunium.Context.csproj" />
+    <Project Path="Prompts/Liunium.Prompts.csproj" />
+    <Project Path="Memory/Liunium.Memory.csproj" />
+    <Project Path="Skills/Liunium.Skills.csproj" />
+    <Project Path="LoopGuard/Liunium.LoopGuard.csproj" />
+    <Project Path="Lifecycle/Liunium.Lifecycle.csproj" />
+    <Project Path="Governance/Liunium.Governance.csproj" />
+    <Project Path="Tools/Liunium.Tools.csproj" />
+    <Project Path="TinaChat/Liunium.TinaChat.csproj" />
+    <Project Path="AgentGraph/Liunium.AgentGraph.csproj" />
+  </Folder>
+  <Folder Name="/src/host/">
+    <Project Path="Runtime/Liunium.Runtime.csproj" />
+    <Project Path="AspNetCore/Liunium.AspNetCore.csproj" />
+    <Project Path="Api/Liunium.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Liunium.Architecture.Tests/Liunium.Architecture.Tests.csproj" />
+    <Project Path="tests/Liunium.Harness.Tests/Liunium.Harness.Tests.csproj" />
+    <Project Path="tests/Liunium.Api.Tests/Liunium.Api.Tests.csproj" />
+    <Project Path="tests/Liunium.Context.Tests/Liunium.Context.Tests.csproj" />
+    <Project Path="tests/Liunium.Governance.Tests/Liunium.Governance.Tests.csproj" />
+  </Folder>
+</Solution>

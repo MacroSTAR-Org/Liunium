@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using Microsoft.Extensions.DependencyInjection;
-using TinadecCore.Abstractions;
+using Liunium.Abstractions;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 /// <summary>
 /// Default implementation of ITinadecCoreBuilder.

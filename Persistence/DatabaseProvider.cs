@@ -1,4 +1,4 @@
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 /// <summary>
 /// Supported persistence backends. Default for local desktop is <see cref="Sqlite"/>.

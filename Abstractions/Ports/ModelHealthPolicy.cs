@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// Circuit-breaker rules for the frozen model candidate chain. A candidate that keeps answering

@@ -1,8 +1,8 @@
 using System.Text.Json;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.DmaEA;
+using Liunium.Abstractions.Ports;
+using Liunium.DmaEA;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 /// <summary>
 /// The single runtime implementation for report-proposed governance actions.

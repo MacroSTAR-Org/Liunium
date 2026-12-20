@@ -1,4 +1,4 @@
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 /// <summary>Provider-specific persistence for a project's semantic index.</summary>
 public interface IProjectVectorDatabase

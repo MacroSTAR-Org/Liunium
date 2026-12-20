@@ -1,8 +1,8 @@
 using System.Text.Json;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.Tools;
+namespace Liunium.Tools;
 
 /// <summary>
 /// Declaration for the Core-owned correction trace tool. The run engine executes

@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>Host session ownership lock shared by admission and cross-scope transfers.</summary>
 public interface ISessionStorageAdmissionGuard

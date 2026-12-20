@@ -1,10 +1,10 @@
 using System.Text.Json;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
-using TinadecCore.Abstractions;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 /// <summary>
 /// Runs one turn of a standing governance member (architecture §6): the member's own role prompt and

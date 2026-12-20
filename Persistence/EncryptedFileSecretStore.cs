@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 /// <summary>
 /// Writable secret store for every platform: values become AES-GCM envelopes on disk,

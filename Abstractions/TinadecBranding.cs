@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 
-namespace TinadecCore.Abstractions;
+namespace Liunium.Abstractions;
 
 /// <summary>
 /// Single source of truth for the Tinadec brand that is sent to upstream model providers.

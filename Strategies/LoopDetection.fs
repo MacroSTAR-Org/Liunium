@@ -1,4 +1,4 @@
-module TinadecCore.Strategies.LoopDetection
+module Liunium.Strategies.LoopDetection
 
 open System
 open System.Collections.Generic

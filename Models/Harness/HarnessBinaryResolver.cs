@@ -1,7 +1,7 @@
 using System.Diagnostics;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.Models.Harness;
+namespace Liunium.Models.Harness;
 
 /// <summary>
 /// The catalog's token vocabulary expanded against this machine. Keys are the literal tokens the

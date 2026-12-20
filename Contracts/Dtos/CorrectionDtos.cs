@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace TinadecCore.Contracts.Dtos;
+namespace Liunium.Contracts.Dtos;
 
 /// <summary>
 /// The declared, versioned runtime behavior of a mode. It is intentionally

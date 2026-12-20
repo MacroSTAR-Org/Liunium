@@ -1,7 +1,7 @@
 using System.Text.Json;
-using TinadecCore.Contracts.Dtos;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 public interface IToolSettingsStore
 {

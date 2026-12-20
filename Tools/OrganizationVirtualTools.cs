@@ -1,8 +1,8 @@
 using System.Text.Json;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.Tools;
+namespace Liunium.Tools;
 
 /// <summary>
 /// Manifest entries for the organization tools and <c>graph_view</c>. Core executes them against its

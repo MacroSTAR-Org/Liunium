@@ -1,10 +1,10 @@
 using Microsoft.Extensions.DependencyInjection;
-using TinadecCore.Abstractions;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions;
+using Liunium.Abstractions.Ports;
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Persistence;
+using Liunium.Persistence;
 
-namespace TinadecCore.Tools;
+namespace Liunium.Tools;
 
 /// <summary>
 /// Tools module registrar. Registers the local TinadecTools provider (hosted),

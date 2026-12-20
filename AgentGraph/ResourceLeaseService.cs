@@ -2,9 +2,9 @@ using System.Data;
 using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.AgentGraph;
+namespace Liunium.AgentGraph;
 
 /// <summary>
 /// The durable resource ledger. Written by the run engine when a task is dispatched with a declared

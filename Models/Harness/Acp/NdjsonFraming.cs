@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Text;
 
-namespace TinadecCore.Models.Harness.Acp;
+namespace Liunium.Models.Harness.Acp;
 
 /// <summary>
 /// Line-delimited JSON framing: one frame per line, split on <c>\n</c> only.

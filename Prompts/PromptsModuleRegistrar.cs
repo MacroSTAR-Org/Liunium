@@ -4,12 +4,12 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using TinadecCore.Abstractions;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
-using TinadecCore.Persistence;
+using Liunium.Abstractions;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
+using Liunium.Persistence;
 
-namespace TinadecCore.Prompts;
+namespace Liunium.Prompts;
 
 /// <summary>
 /// Prompts module registrar. Registers prompt fragment storage, frozen fragment snapshots, and prompt assembler.

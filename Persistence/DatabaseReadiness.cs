@@ -2,9 +2,9 @@ using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Npgsql;
-using TinadecCore.Abstractions;
+using Liunium.Abstractions;
 
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 internal sealed class DatabaseReadiness : IDatabaseReadiness
 {

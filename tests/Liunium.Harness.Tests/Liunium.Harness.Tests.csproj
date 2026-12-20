@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>Liunium.Harness.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Abstractions\Liunium.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Strategies\Liunium.Strategies.fsproj" />
+    <ProjectReference Include="..\..\DmaEA\Liunium.DmaEA.csproj" />
+    <ProjectReference Include="..\..\Models\Liunium.Models.csproj" />
+    <ProjectReference Include="..\..\LoopGuard\Liunium.LoopGuard.csproj" />
+    <ProjectReference Include="..\..\Lifecycle\Liunium.Lifecycle.csproj" />
+    <ProjectReference Include="..\..\Runtime\Liunium.Runtime.csproj" />
+    <ProjectReference Include="..\..\Tools\Liunium.Tools.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.Extensions.AI" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <None Include="..\..\DmaEA\Configuration\default-agent-runtime.toml" Link="DmaEA\Configuration\default-agent-runtime.toml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

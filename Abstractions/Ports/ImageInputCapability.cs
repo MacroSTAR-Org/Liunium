@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// Provider-neutral image-input budget. A provider must opt in explicitly for HTTP

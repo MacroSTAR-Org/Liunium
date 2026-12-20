@@ -1,4 +1,4 @@
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 /// <summary>
 /// Reads a runtime policy snapshot and says which numbers differ from the baseline this build

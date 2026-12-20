@@ -3,7 +3,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
-namespace TinadecCore.Models.Harness.Acp;
+namespace Liunium.Models.Harness.Acp;
 
 /// <summary>
 /// Timeouts and client identity for a hosted ACP session. Defaults are the values the upstream
@@ -33,7 +33,7 @@ internal sealed record AcpSessionOptions(
 
     /// <summary>
     /// Reported as <c>clientInfo.version</c>. Read from the assembly rather than from
-    /// <see cref="TinadecCore.Abstractions.TinadecBranding"/>, whose version accessor is private and
+    /// <see cref="Liunium.Abstractions.TinadecBranding"/>, whose version accessor is private and
     /// whose public surface is not this layer's to widen.
     /// </summary>
     private static string AssemblyVersion =>

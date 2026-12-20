@@ -1,4 +1,4 @@
-namespace TinadecCore.AspNetCore;
+namespace Liunium.AspNetCore;
 
 /// <summary>
 /// The product-wide error contract carried by every problem response.

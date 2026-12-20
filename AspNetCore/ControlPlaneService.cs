@@ -5,19 +5,19 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Data.Sqlite;
-using TinadecCore.Abstractions;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.AgentConfiguration;
-using TinadecCore.Contracts.Dtos;
-using TinadecCore.DmaEA;
-using TinadecCore.Models.Harness;
-using TinadecCore.Lifecycle;
-using TinadecCore.Models;
-using TinadecCore.Persistence;
-using TinadecCore.Prompts;
-using TinadecCore.Tools;
+using Liunium.Abstractions;
+using Liunium.Abstractions.Ports;
+using Liunium.AgentConfiguration;
+using Liunium.Contracts.Dtos;
+using Liunium.DmaEA;
+using Liunium.Models.Harness;
+using Liunium.Lifecycle;
+using Liunium.Models;
+using Liunium.Persistence;
+using Liunium.Prompts;
+using Liunium.Tools;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 public sealed record PreAuthorizationRequestDto(
     Guid RunId,
@@ -55,7 +55,7 @@ public sealed class ControlPlaneService
     private readonly ISessionLocator? _sessions;
     private readonly IToolSkillResourceService? _skills;
     private readonly IToolApprovalPolicySource? _approvalPolicySource;
-    private readonly Microsoft.Extensions.Options.IOptions<TinadecCore.Governance.AutoApproveOptions> _autoApproveOptions;
+    private readonly Microsoft.Extensions.Options.IOptions<Liunium.Governance.AutoApproveOptions> _autoApproveOptions;
     private readonly IApprovalRules? _approvalRules;
     private readonly IApprovalGateLedger? _approvalGateLedger;
 
@@ -74,7 +74,7 @@ public sealed class ControlPlaneService
         ISessionLocator? sessions = null,
         IToolSkillResourceService? skills = null,
         IToolApprovalPolicySource? approvalPolicySource = null,
-        Microsoft.Extensions.Options.IOptions<TinadecCore.Governance.AutoApproveOptions>? autoApproveOptions = null,
+        Microsoft.Extensions.Options.IOptions<Liunium.Governance.AutoApproveOptions>? autoApproveOptions = null,
         IApprovalRules? approvalRules = null,
         IApprovalGateLedger? approvalGateLedger = null)
     {
@@ -87,7 +87,7 @@ public sealed class ControlPlaneService
         _sessions = sessions;
         _skills = skills;
         _approvalPolicySource = approvalPolicySource;
-        _autoApproveOptions = autoApproveOptions ?? Microsoft.Extensions.Options.Options.Create(new TinadecCore.Governance.AutoApproveOptions());
+        _autoApproveOptions = autoApproveOptions ?? Microsoft.Extensions.Options.Options.Create(new Liunium.Governance.AutoApproveOptions());
         _approvalRules = approvalRules;
         _approvalGateLedger = approvalGateLedger;
     }

@@ -1,6 +1,6 @@
-using TinadecCore.Contracts.Dtos;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// Allow-list for host-owned mode workflows. Packs may choose a known policy and

@@ -1,9 +1,9 @@
 using System.Text.Json;
 using Microsoft.Extensions.AI;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 /// <summary>Explicit, tool-free interpretation. It creates a proposal, never an execution authorization.</summary>
 public sealed class TinaChatIntentInterpreter(IAgentChatClientFactory clients) : ITinaChatIntentInterpreter

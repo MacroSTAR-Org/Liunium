@@ -1,6 +1,6 @@
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 /// <summary>
 /// Gate 3 of the DmaEA checker (run freeze). Runs at configuration freeze (run

@@ -1,4 +1,4 @@
-namespace TinadecCore.Contracts.Dtos;
+namespace Liunium.Contracts.Dtos;
 
 /// <summary>A slot of an environment and the run holding it (todo E1).</summary>
 public sealed record EnvironmentHolderDto(int Slot, Guid LeaseId, Guid? SessionId, Guid? RunId, Guid? TaskId, string Reason);

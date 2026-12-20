@@ -1,12 +1,12 @@
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using TinadecCore.Abstractions;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
-using TinadecCore.DmaEA.Orchestration;
+using Liunium.Abstractions;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
+using Liunium.DmaEA.Orchestration;
 
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 internal sealed partial class FullDuplexRunEngine
 {

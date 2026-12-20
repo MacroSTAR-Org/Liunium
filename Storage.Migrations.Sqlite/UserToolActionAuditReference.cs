@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
-using TinadecCore.Lifecycle;
+using Liunium.Lifecycle;
 
-namespace TinadecCore.Storage.Migrations.Sqlite;
+namespace Liunium.Storage.Migrations.Sqlite;
 
 [DbContext(typeof(LifecycleDbContext))]
 [Migration("202608220010_UserToolActionAuditReference")]

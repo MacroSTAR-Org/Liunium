@@ -1,8 +1,8 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Persistence;
+using Liunium.Persistence;
 
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 public sealed class SessionPlanDbContext : DbContext
 {

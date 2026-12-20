@@ -6,7 +6,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using SQLitePCL;
 
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 /// <summary>
 /// Configures SQLite connections for multi-reader / multi-context concurrency on open:

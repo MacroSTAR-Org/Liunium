@@ -1,4 +1,4 @@
-namespace TinadecCore.Contracts.Dtos;
+namespace Liunium.Contracts.Dtos;
 
 /// <summary>
 /// A session drawn as a graph (architecture §3.1): its runs, each run's tasks and the instances that

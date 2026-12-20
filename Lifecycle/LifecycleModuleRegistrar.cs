@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Concurrent;
 using Microsoft.Extensions.DependencyInjection;
-using TinadecCore.Abstractions;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Persistence;
+using Liunium.Abstractions;
+using Liunium.Abstractions.Ports;
+using Liunium.Persistence;
 
-namespace TinadecCore.Lifecycle;
+namespace Liunium.Lifecycle;
 
 /// <summary>
 /// Lifecycle module registrar. Registers lifecycle manager for run/task/agent state.
@@ -450,7 +450,7 @@ internal sealed class LifecycleManager : ILifecycleManager, IRunStreamPublicatio
         }
     }
 
-    public async Task<IReadOnlyList<TinadecCore.Contracts.Events.EventEnvelope>> ReplayEventsAsync(
+    public async Task<IReadOnlyList<Liunium.Contracts.Events.EventEnvelope>> ReplayEventsAsync(
         Guid? sessionId,
         long afterSequence,
         CancellationToken cancellationToken = default)

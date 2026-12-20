@@ -1,4 +1,4 @@
-namespace TinadecCore.TinaChat;
+namespace Liunium.TinaChat;
 
 /// <summary>Host knobs for draining the durable TinaChat wake queue.</summary>
 public sealed class TinaChatWakeOptions

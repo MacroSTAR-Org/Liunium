@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
-using TinadecCore.Contracts.Dtos;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <param name="Limit">
 /// Per-section ceiling the caller asks for. The service clamps it to its own bound; a model can

@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 public sealed class AgentControlDbContext : DbContext
 {

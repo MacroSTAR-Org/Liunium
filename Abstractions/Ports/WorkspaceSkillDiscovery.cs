@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>The settings catalog and runtime index share these discovery and boundary checks.</summary>
 public static class WorkspaceSkillDiscovery

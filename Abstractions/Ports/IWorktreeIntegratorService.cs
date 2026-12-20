@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// Supported Git integration strategies for <see cref="IWorktreeIntegratorService"/>.

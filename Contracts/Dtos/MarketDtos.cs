@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace TinadecCore.Contracts.Dtos;
+namespace Liunium.Contracts.Dtos;
 
 /// <summary>
 /// One configured market source: somewhere Core is allowed to go and look for things a human

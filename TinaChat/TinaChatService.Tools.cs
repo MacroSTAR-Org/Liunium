@@ -1,9 +1,9 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.TinaChat;
+namespace Liunium.TinaChat;
 
 /// <summary>
 /// The tools a governed run uses to act as a named member of a conversation. They are a thin

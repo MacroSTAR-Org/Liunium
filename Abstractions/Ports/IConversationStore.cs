@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>Core-owned, idempotent conversation and turn storage.</summary>
 public interface IConversationStore

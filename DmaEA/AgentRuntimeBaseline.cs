@@ -1,10 +1,10 @@
 using System.Text;
 
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 public static class AgentRuntimeBaseline
 {
-    public const string EmbeddedResourceName = "TinadecCore.DmaEA.Configuration.default-agent-runtime.toml";
+    public const string EmbeddedResourceName = "Liunium.DmaEA.Configuration.default-agent-runtime.toml";
 
     public static string ShippedPath => Path.Combine(AppContext.BaseDirectory, "Configuration", "default-agent-runtime.toml");
 

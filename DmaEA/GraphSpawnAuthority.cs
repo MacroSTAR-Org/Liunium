@@ -1,4 +1,4 @@
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 /// <summary>
 /// Pure spawn authority for declared-graph tiers: the conversation identity may

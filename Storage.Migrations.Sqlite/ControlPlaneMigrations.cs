@@ -1,10 +1,10 @@
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
-using TinadecCore.Memory;
-using TinadecCore.Lifecycle;
-using TinadecCore.Tenancy;
+using Liunium.Memory;
+using Liunium.Lifecycle;
+using Liunium.Tenancy;
 
-namespace TinadecCore.Storage.Migrations.Sqlite;
+namespace Liunium.Storage.Migrations.Sqlite;
 
 [DbContext(typeof(TenancyDbContext))]
 [Migration("202607170001_TenancyInitial")]

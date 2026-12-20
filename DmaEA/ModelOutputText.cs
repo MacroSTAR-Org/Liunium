@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 /// <summary>
 /// Reasoning-model-tolerant helpers for consuming model text output.

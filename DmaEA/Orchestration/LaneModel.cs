@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace TinadecCore.DmaEA.Orchestration;
+namespace Liunium.DmaEA.Orchestration;
 
 // Lane model + checkpoint serialization contract. Extracted from
 // FullDuplexRunEngine (WS-9 organization split): the shapes below are persisted

@@ -1,4 +1,4 @@
-namespace TinadecCore.Lifecycle;
+namespace Liunium.Lifecycle;
 
 /// <summary>
 /// Durable approval windows. The decision window bounds how long a pending

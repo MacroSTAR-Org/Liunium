@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace TinadecCore.Contracts.Dtos;
+namespace Liunium.Contracts.Dtos;
 
 /// <summary>
 /// A session's organization as its owner sees it: the members (with presence and role), the rooms

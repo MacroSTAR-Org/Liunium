@@ -1,4 +1,4 @@
-namespace TinadecCore.Contracts.Dtos;
+namespace Liunium.Contracts.Dtos;
 
 /// <summary>HTTP input contracts for the Core-owned project and session storage surface.</summary>
 public sealed class CreateProjectRequest

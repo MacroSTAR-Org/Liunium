@@ -1,9 +1,9 @@
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Memory;
-using TinadecCore.Persistence;
+using Liunium.Abstractions.Ports;
+using Liunium.Memory;
+using Liunium.Persistence;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 public sealed partial class StorageScopeRegistry
 {

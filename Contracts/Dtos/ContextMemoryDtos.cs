@@ -1,4 +1,4 @@
-namespace TinadecCore.Contracts.Dtos;
+namespace Liunium.Contracts.Dtos;
 
 /// <summary>
 /// Effective [context] and [memory] runtime policy exposed over HTTP and AI self-configuration.

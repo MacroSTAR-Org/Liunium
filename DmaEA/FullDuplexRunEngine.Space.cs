@@ -2,10 +2,10 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
-using TinadecCore.Abstractions;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 internal sealed class CheckpointTaskLineageLookup(ILifecycleManager lifecycle) : ITaskLineageLookup
 {

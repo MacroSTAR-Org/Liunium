@@ -1,10 +1,10 @@
 using Microsoft.Extensions.DependencyInjection;
 using System.Text.Json;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
-using TinadecCore.Persistence;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
+using Liunium.Persistence;
 
-namespace TinadecCore.Tools;
+namespace Liunium.Tools;
 
 public sealed class ToolConfigurationResolver(IToolSettingsStore settings, IMcpResourceRegistry mcp, ISecretStore secrets, IServiceProvider services) : IToolConfigurationResolver
 {

@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// Where the prompt text goes when Core opens a one-shot headless channel. This is not a style
@@ -100,7 +100,7 @@ public sealed record HarnessVersionProbe(
     IReadOnlyList<string> NeverUse);
 
 /// <summary>
-/// Everything TinadecCore knows about one external coding agent: how to find its binary, which
+/// Everything Liunium knows about one external coding agent: how to find its binary, which
 /// channels it offers, what argv selects each channel, and the vendor behaviour a caller cannot
 /// discover by probing.
 /// </summary>

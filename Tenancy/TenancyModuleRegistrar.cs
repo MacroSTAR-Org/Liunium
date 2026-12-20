@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using TinadecCore.Abstractions;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Persistence;
+using Liunium.Abstractions;
+using Liunium.Abstractions.Ports;
+using Liunium.Persistence;
 
-namespace TinadecCore.Tenancy;
+namespace Liunium.Tenancy;
 
 public sealed class TenancyModuleRegistrar : IModuleRegistrar
 {

@@ -1,4 +1,4 @@
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 /// <summary>
 /// Where a model call's answer is allowed to become visible.

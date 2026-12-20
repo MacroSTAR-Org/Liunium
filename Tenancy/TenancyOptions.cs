@@ -1,4 +1,4 @@
-namespace TinadecCore.Tenancy;
+namespace Liunium.Tenancy;
 
 public sealed class TenancyOptions
 {

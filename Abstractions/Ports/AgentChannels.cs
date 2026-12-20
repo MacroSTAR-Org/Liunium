@@ -1,7 +1,7 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
-/// How TinadecCore reaches an external coding agent (a "harness"). This axis is deliberately
+/// How Liunium reaches an external coding agent (a "harness"). This axis is deliberately
 /// separate from <see cref="ChatProtocols"/> (which wire dialect is spoken) and from a provider
 /// row's <c>connection_kind</c> (local process versus HTTP API): all three channels here are
 /// process-backed, and one harness can speak several protocols across them. Collapsing the three

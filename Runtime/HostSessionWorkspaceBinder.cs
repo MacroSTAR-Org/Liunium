@@ -1,10 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Memory;
-using TinadecCore.Persistence;
+using Liunium.Abstractions.Ports;
+using Liunium.Memory;
+using Liunium.Persistence;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 /// <summary>Approved project creation never mutates the running session's storage binding.</summary>
 public sealed class HostSessionWorkspaceBinder(IStorageScopeRegistry registry, ISessionScopeTransferService transfers) : ISessionWorkspaceBinder

@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
 
-namespace TinadecCore.AspNetCore;
+namespace Liunium.AspNetCore;
 
 /// <summary>
 /// The framework writer stamps trace_id before customization. An upstream trace is

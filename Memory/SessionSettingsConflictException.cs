@@ -1,4 +1,4 @@
-namespace TinadecCore.Memory;
+namespace Liunium.Memory;
 
 public sealed class SessionSettingsConflictException(long? currentRevision = null)
     : Exception("Session settings changed. Refresh the session and retry your changes.")

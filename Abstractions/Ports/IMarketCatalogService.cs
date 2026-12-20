@@ -1,6 +1,6 @@
-using TinadecCore.Contracts.Dtos;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// Durable market knowledge: which sources Core is allowed to read, and what those sources

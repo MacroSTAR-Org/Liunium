@@ -1,9 +1,9 @@
-using TinadecCore.AspNetCore.Endpoints;
+using Liunium.AspNetCore.Endpoints;
 
-namespace TinadecCore.AspNetCore;
+namespace Liunium.AspNetCore;
 
 /// <summary>
-/// Mounts the complete TinadecCore <c>/api/v1</c> route surface onto any
+/// Mounts the complete Liunium <c>/api/v1</c> route surface onto any
 /// ASP.NET Core endpoint route builder. The route surface is identical to the
 /// standalone Api host, so embedders get the same contract without rebuilding it.
 /// </summary>
@@ -12,7 +12,7 @@ public static class TinadecCoreEndpointRouteBuilderExtensions
     public static IEndpointRouteBuilder MapTinadecCore(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapCoreDiagnosticsEndpoints();
-        if (endpoints.ServiceProvider.GetService<TinadecCore.Runtime.IStorageScopeRegistry>() is not null)
+        if (endpoints.ServiceProvider.GetService<Liunium.Runtime.IStorageScopeRegistry>() is not null)
             endpoints.MapStorageScopeEndpoints();
         endpoints.MapStorageEndpoints();
         endpoints.MapAttachmentEndpoints();

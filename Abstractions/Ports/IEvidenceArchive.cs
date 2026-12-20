@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// What the evidence archive keeps, verbatim (architecture §6, todo R4): the lower layers' own words,

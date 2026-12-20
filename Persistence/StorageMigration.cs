@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 /// <summary>Implemented by business modules; Persistence coordinates but owns no schema.</summary>
 public interface IStorageMigrationParticipant

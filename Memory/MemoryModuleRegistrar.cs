@@ -2,11 +2,11 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Abstractions;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Persistence;
+using Liunium.Abstractions;
+using Liunium.Abstractions.Ports;
+using Liunium.Persistence;
 
-namespace TinadecCore.Memory;
+namespace Liunium.Memory;
 
 internal static class MemoryVector
 {
@@ -52,7 +52,7 @@ public sealed class MemoryModuleRegistrar : IModuleRegistrar
         builder.Services.AddSingleton<IWorkspaceRootResolver>(sp => sp.GetRequiredService<ProjectSessionStore>());
         builder.Services.AddSingleton<IConversationStore>(sp => sp.GetRequiredService<ProjectSessionStore>());
         builder.Services.AddSingleton<ISessionWorkspaceBinder>(sp => sp.GetRequiredService<ProjectSessionStore>());
-        builder.Services.AddSingleton<TinadecCore.Persistence.IStorageMigrationParticipant>(sp => sp.GetRequiredService<ProjectSessionStore>());
+        builder.Services.AddSingleton<Liunium.Persistence.IStorageMigrationParticipant>(sp => sp.GetRequiredService<ProjectSessionStore>());
         builder.Services.AddSingleton<IMemoryStore, MemoryStore>();
         builder.Services.AddSingleton<ILongTermMemoryService, LongTermMemoryService>();
         builder.Services.AddSingleton<IContextMemoryService, MemoryDocumentProjectionService>();

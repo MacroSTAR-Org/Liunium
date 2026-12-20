@@ -1,6 +1,6 @@
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.Lifecycle;
+namespace Liunium.Lifecycle;
 
 /// <summary>Captures and restores a tenant-scoped ordinary filesystem workspace.</summary>
 public sealed class FileSystemWorkspaceSnapshotProvider : IWorkspaceSnapshotProvider

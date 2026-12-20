@@ -4,7 +4,7 @@ using System.ClientModel.Primitives;
 using Microsoft.Extensions.AI;
 using StreamingChatCompletionUpdate = OpenAI.Chat.StreamingChatCompletionUpdate;
 
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 internal sealed record ModelOutputFrame(Guid ResponseId, string Kind, string? Channel = null, string? Delta = null);
 

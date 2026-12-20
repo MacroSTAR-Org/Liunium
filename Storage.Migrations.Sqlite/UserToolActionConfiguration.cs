@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
-using TinadecCore.Lifecycle;
-namespace TinadecCore.Storage.Migrations.Sqlite;
+using Liunium.Lifecycle;
+namespace Liunium.Storage.Migrations.Sqlite;
 [DbContext(typeof(LifecycleDbContext))]
 [Migration("202610080032_UserToolActionConfiguration")]
 public sealed class UserToolActionConfiguration : Migration

@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions;
+namespace Liunium.Abstractions;
 
 /// <summary>
 /// Single source of truth for durable run error_category values (plan §3.3 item 5).

@@ -3,11 +3,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.AgentConfiguration;
-using TinadecCore.Contracts.Dtos;
+using Liunium.Abstractions.Ports;
+using Liunium.AgentConfiguration;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 /// <summary>
 /// Optional first-install of a deployment-supplied agent pack. Core ships no
@@ -26,7 +26,7 @@ public static class BootstrapPack
 
     public static async Task<bool> InstallIfConfiguredAsync(IServiceProvider services, CancellationToken cancellationToken)
     {
-        var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger("TinadecCore.Runtime.BootstrapPack");
+        var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger("Liunium.Runtime.BootstrapPack");
         var configuration = services.GetRequiredService<IConfiguration>();
         var path = ResolvePath(configuration["TinadecAgent:BootstrapPackPath"]);
         if (!File.Exists(path)) return false;

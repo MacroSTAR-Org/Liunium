@@ -1,8 +1,8 @@
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.DmaEA;
-using TinadecCore.TinaChat;
+using Liunium.Abstractions.Ports;
+using Liunium.DmaEA;
+using Liunium.TinaChat;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 /// <summary>
 /// Bridges a TinaChat executor wake into the existing run context protocol. The message has already

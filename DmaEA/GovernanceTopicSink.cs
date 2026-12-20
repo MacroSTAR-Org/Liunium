@@ -1,10 +1,10 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
-using TinadecCore.Abstractions;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 /// <summary>
 /// Which standing members a fact reaches: the run's declared subscribers (relationship file

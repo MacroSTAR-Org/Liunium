@@ -1,11 +1,11 @@
 using System.Text.Json;
-using TinadecCore.Contracts.Dtos;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// Model-facing JSON schema catalog for the 5 orthogonal <c>team_*</c> coordination tools (#33).
-/// Kept in <c>TinadecCore.Abstractions.Ports</c> alongside <see cref="OrganizationToolCatalog"/> so
+/// Kept in <c>Liunium.Abstractions.Ports</c> alongside <see cref="OrganizationToolCatalog"/> so
 /// run freezing, engine virtual dispatch, and the loopback scoped MCP server share one schema source.
 /// </summary>
 public static class TeamToolCatalog

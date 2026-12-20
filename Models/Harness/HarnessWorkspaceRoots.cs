@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
-using TinadecCore.Persistence;
+using Liunium.Persistence;
 
-namespace TinadecCore.Models.Harness;
+namespace Liunium.Models.Harness;
 
 /// <summary>
 /// The governed working directory one harness provider runs in — the same directory whichever channel

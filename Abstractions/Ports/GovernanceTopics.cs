@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// The facts a governance-layer role can subscribe to in its relationship file (<c>subscriptions</c>).

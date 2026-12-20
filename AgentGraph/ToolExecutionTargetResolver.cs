@@ -1,7 +1,7 @@
 using System.Text.Json;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.AgentGraph;
+namespace Liunium.AgentGraph;
 
 /// <summary>
 /// Binds the resource ledger to the provider root used by ToolDispatcher. A

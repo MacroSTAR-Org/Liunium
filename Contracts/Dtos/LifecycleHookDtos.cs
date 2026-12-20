@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace TinadecCore.Contracts.Dtos;
+namespace Liunium.Contracts.Dtos;
 
 /// <summary>Supported lifecycle hook event names.</summary>
 public static class LifecycleHookEvents

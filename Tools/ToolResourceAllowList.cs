@@ -1,4 +1,4 @@
-namespace TinadecCore.Tools;
+namespace Liunium.Tools;
 
 /// <summary>
 /// Named decision step for resource-grant evaluation (WS-4 envelope + WS-8 path

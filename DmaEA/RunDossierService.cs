@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Logging;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 /// <summary>
 /// B9: assembles one run's dossier from the records the run already left behind — its lifecycle row,

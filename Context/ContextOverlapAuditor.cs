@@ -1,10 +1,10 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.Context;
+namespace Liunium.Context;
 
 /// <summary>
 /// One Winnowing fingerprint selected inside a sliding window (<paramref name="Hash"/> at normalized index <paramref name="Pos"/>).

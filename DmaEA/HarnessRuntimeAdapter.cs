@@ -1,13 +1,13 @@
 using System.Diagnostics;
 using System.Text.Json;
 using Microsoft.Extensions.AI;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 internal static class HarnessRuntimeAdapter
 {
-    private static readonly ActivitySource ActivitySource = new("TinadecCore.Harness");
+    private static readonly ActivitySource ActivitySource = new("Liunium.Harness");
     internal const int DefaultMaxOutputTokens = ModelParameters.DefaultMaxOutputTokens;
 
     internal sealed record GovernanceTurn(string RawText, string AnswerText, ModelUsage? Usage)
@@ -21,7 +21,7 @@ internal static class HarnessRuntimeAdapter
         CancellationToken cancellationToken, IReadOnlyList<AIContent>? userParts = null)
     {
         if (chatOptions.Tools?.OfType<AIFunction>().FirstOrDefault(tool => tool.UnderlyingMethod is not null) is { } callable)
-            throw new InvalidOperationException($"Tinadec Harness accepts only declarative tools; '{callable.Name}' is callable. TinadecCore owns authorization and dispatch.");
+            throw new InvalidOperationException($"Tinadec Harness accepts only declarative tools; '{callable.Name}' is callable. Liunium owns authorization and dispatch.");
 
         chatOptions.MaxOutputTokens ??= DefaultMaxOutputTokens;
         using var activity = ActivitySource.StartActivity("governance.turn");

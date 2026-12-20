@@ -1,8 +1,8 @@
-module TinadecCore.Strategies.ContextBudget
+module Liunium.Strategies.ContextBudget
 
 open System
 open System.Collections.Generic
-open TinadecCore.Abstractions.Ports
+open Liunium.Abstractions.Ports
 
 /// <summary>
 /// Allocates token budget across evidence items using proportional weighting.

@@ -3,12 +3,12 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Context;
-using TinadecCore.Contracts.Dtos;
-using TinadecCore.DmaEA;
+using Liunium.Abstractions.Ports;
+using Liunium.Context;
+using Liunium.Contracts.Dtos;
+using Liunium.DmaEA;
 
-namespace TinadecCore.AspNetCore.Endpoints;
+namespace Liunium.AspNetCore.Endpoints;
 
 /// <summary>
 /// HTTP surface for P1 Context Diagnostics &amp; 64-char Winnowing Overlap Audit:

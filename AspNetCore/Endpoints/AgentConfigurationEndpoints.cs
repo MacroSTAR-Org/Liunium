@@ -1,14 +1,14 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.AgentConfiguration;
-using TinadecCore.Contracts.Dtos;
-using TinadecCore.DmaEA;
-using TinadecCore.Lifecycle;
-using TinadecCore.Models;
+using Liunium.Abstractions.Ports;
+using Liunium.AgentConfiguration;
+using Liunium.Contracts.Dtos;
+using Liunium.DmaEA;
+using Liunium.Lifecycle;
+using Liunium.Models;
 
-namespace TinadecCore.AspNetCore.Endpoints;
+namespace Liunium.AspNetCore.Endpoints;
 
 public static class AgentConfigurationEndpoints
 {

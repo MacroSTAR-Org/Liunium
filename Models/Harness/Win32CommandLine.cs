@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace TinadecCore.Models.Harness;
+namespace Liunium.Models.Harness;
 
 /// <summary>
 /// Builds the single command line <c>CreateProcess</c> expects from an executable and its arguments,

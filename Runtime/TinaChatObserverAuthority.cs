@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
-using TinadecCore.Tenancy;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
+using Liunium.Tenancy;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 internal sealed class TinaChatObserverAuthority(IDbContextFactory<TenancyDbContext> factory) : ITinaChatObserverAuthority
 {

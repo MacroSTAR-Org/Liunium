@@ -3,12 +3,12 @@ using System.Text;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using TinadecCore.Abstractions;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions;
+using Liunium.Abstractions.Ports;
 using Tomlyn;
 using Tomlyn.Model;
 
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 public sealed record SpawnPolicy(int MaxDepth, int MaxAgentsPerRun, int MaxParallelWorkers);
 

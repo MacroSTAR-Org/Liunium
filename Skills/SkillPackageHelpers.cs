@@ -1,8 +1,8 @@
 using System.Text.RegularExpressions;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.Skills;
+namespace Liunium.Skills;
 
 /// <summary>
 /// Pure local skill package helpers retained from <c>ExternalCliDiscoveryService</c>

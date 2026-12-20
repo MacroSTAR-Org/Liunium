@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// Path-contract identifiers stamped into <see cref="FrozenWorkspaceBinding"/>.

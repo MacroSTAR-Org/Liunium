@@ -1,33 +1,33 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using TinadecCore.Abstractions;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.AgentConfiguration;
-using TinadecCore.Context;
-using TinadecCore.DmaEA;
-using TinadecCore.Governance;
-using TinadecCore.Lifecycle;
-using TinadecCore.LoopGuard;
-using TinadecCore.Memory;
-using TinadecCore.Models;
-using TinadecCore.Prompts;
-using TinadecCore.Skills;
-using TinadecCore.Tenancy;
-using TinadecCore.AgentGraph;
-using TinadecCore.TinaChat;
-using TinadecCore.Tools;
+using Liunium.Abstractions;
+using Liunium.Abstractions.Ports;
+using Liunium.AgentConfiguration;
+using Liunium.Context;
+using Liunium.DmaEA;
+using Liunium.Governance;
+using Liunium.Lifecycle;
+using Liunium.LoopGuard;
+using Liunium.Memory;
+using Liunium.Models;
+using Liunium.Prompts;
+using Liunium.Skills;
+using Liunium.Tenancy;
+using Liunium.AgentGraph;
+using Liunium.TinaChat;
+using Liunium.Tools;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 /// <summary>
-/// DI extension methods for TinadecCore module registration.
+/// DI extension methods for Liunium module registration.
 /// Default: registers all Core modules. Custom hosts can register a subset.
 /// </summary>
 public static class TinadecCoreServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers all TinadecCore modules (full composition).
+    /// Registers all Liunium modules (full composition).
     /// </summary>
     public static ITinadecCoreBuilder AddTinadecCore(this IServiceCollection services)
     {
@@ -94,7 +94,7 @@ public static class TinadecCoreServiceCollectionExtensions
         // with the Core-state resolver only in the full runtime.
         services.Replace(ServiceDescriptor.Singleton<IAuthorizationContextResolver, CoreAuthorizationContextResolver>());
         services.AddSingleton<GlobalAgentConfiguration>();
-        services.AddSingleton<TinadecCore.Abstractions.Ports.IFormalModeResolver, FormalModeResolver>();
+        services.AddSingleton<Liunium.Abstractions.Ports.IFormalModeResolver, FormalModeResolver>();
         services.AddSingleton<IAgentModelResolver, AgentModelResolver>();
         // The pack purge reaches the run/memory stores through this port so
         // AgentConfiguration keeps depending on Abstractions only.
@@ -133,7 +133,7 @@ public static class TinadecCoreServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Registers a minimal subset of TinadecCore modules.
+    /// Registers a minimal subset of Liunium modules.
     /// Demonstrates compile-time trimming: Memory/Skills/etc. are not runtime-required.
     /// </summary>
     public static ITinadecCoreBuilder AddTinadecCoreMinimal(this IServiceCollection services)

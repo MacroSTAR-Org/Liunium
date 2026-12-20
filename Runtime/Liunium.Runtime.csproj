@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Liunium.Harness.Tests" />
+    <InternalsVisibleTo Include="Liunium.Api.Tests" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Liunium.Runtime</RootNamespace>
+    <Description>Tinadec Harness composition root: durable agent runs, governance, tools, storage and model routing. Register with AddTinadecCore().</Description>
+    <IsPackable>true</IsPackable>
+    <PackageId>Liunium.Runtime</PackageId>
+    <PackageTags>$(PackageTags);runtime;orchestration</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1573;CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Abstractions\Liunium.Abstractions.csproj" />
+    <ProjectReference Include="..\Contracts\Liunium.Contracts.csproj" />
+    <ProjectReference Include="..\Persistence\Liunium.Persistence.csproj" />
+    <ProjectReference Include="..\Tenancy\Liunium.Tenancy.csproj" />
+    <ProjectReference Include="..\AgentConfiguration\Liunium.AgentConfiguration.csproj" />
+    <ProjectReference Include="..\DmaEA\Liunium.DmaEA.csproj" />
+    <ProjectReference Include="..\Models\Liunium.Models.csproj" />
+    <ProjectReference Include="..\Context\Liunium.Context.csproj" />
+    <ProjectReference Include="..\Prompts\Liunium.Prompts.csproj" />
+    <ProjectReference Include="..\Memory\Liunium.Memory.csproj" />
+    <ProjectReference Include="..\Skills\Liunium.Skills.csproj" />
+    <ProjectReference Include="..\LoopGuard\Liunium.LoopGuard.csproj" />
+    <ProjectReference Include="..\Lifecycle\Liunium.Lifecycle.csproj" />
+    <ProjectReference Include="..\Governance\Liunium.Governance.csproj" />
+    <ProjectReference Include="..\Tools\Liunium.Tools.csproj" />
+    <ProjectReference Include="..\TinaChat\Liunium.TinaChat.csproj" />
+    <ProjectReference Include="..\AgentGraph\Liunium.AgentGraph.csproj" />
+    <ProjectReference Include="..\Storage.Migrations.Sqlite\Liunium.Storage.Migrations.Sqlite.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Tomlyn" />
+  </ItemGroup>
+
+</Project>

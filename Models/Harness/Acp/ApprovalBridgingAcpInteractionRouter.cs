@@ -1,7 +1,7 @@
 using System.Text.Json;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.Models.Harness.Acp;
+namespace Liunium.Models.Harness.Acp;
 
 /// <summary>
 /// Round-2 governed ACP interaction router: bridges <c>session/request_permission</c> into

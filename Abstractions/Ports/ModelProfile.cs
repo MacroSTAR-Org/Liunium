@@ -1,7 +1,7 @@
 using System.Text.Json;
-using TinadecCore.Contracts.Dtos;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// Validation and normalization for per-model ability profiles stored at the top level of

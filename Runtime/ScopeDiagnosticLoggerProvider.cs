@@ -1,11 +1,11 @@
 using System.Text;
 using Microsoft.Extensions.Logging;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Persistence;
+using Liunium.Abstractions.Ports;
+using Liunium.Persistence;
 using Tomlyn;
 using Tomlyn.Model;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 /// <summary>Bounded diagnostic side channel. Run facts remain in data and are never rotated.</summary>
 public sealed class ScopeDiagnosticLoggerProvider : ILoggerProvider

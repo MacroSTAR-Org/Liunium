@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Liunium.Contracts</RootNamespace>
+    <Description>Provider-neutral DTOs, event envelopes and data types for Liunium hosts. Independent of model, ASP.NET and F# types.</Description>
+    <!-- Contracts are the stable northbound package. Internal implementation
+         packages are only published as Runtime's dependency graph. -->
+    <IsPackable>true</IsPackable>
+    <PackageId>Liunium.Contracts</PackageId>
+    <PackageTags>$(PackageTags);contracts;dto</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1573;CS1591</NoWarn>
+  </PropertyGroup>
+
+</Project>

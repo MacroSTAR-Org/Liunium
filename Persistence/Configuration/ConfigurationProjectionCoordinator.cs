@@ -10,12 +10,12 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 using Tomlyn;
 using Tomlyn.Model;
 using Tomlyn.Serialization;
 
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 /// <summary>Files are the edit commit point; current rows are rebuildable projections and historical versions remain facts.</summary>
 public sealed class ConfigurationProjectionCoordinator : IConfigurationProjectionCoordinator

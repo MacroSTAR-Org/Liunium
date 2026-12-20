@@ -1,10 +1,10 @@
-using TinadecCore.Abstractions;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
-using TinadecCore.DmaEA;
-using TinadecCore.Persistence;
+using Liunium.Abstractions;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
+using Liunium.DmaEA;
+using Liunium.Persistence;
 
-namespace TinadecCore.AspNetCore.Endpoints;
+namespace Liunium.AspNetCore.Endpoints;
 
 public static class CoreDiagnosticsEndpoints
 {
@@ -107,7 +107,7 @@ public static class CoreDiagnosticsEndpoints
         // ready|degraded|blocked|unavailable plus reason/action. Gateway appends
         // its own items; Core never emits them.
         // ============================================================
-        app.MapGet("/api/v1/readiness", async (TinadecCore.Runtime.ReadinessService readiness, CancellationToken cancellationToken) =>
+        app.MapGet("/api/v1/readiness", async (Liunium.Runtime.ReadinessService readiness, CancellationToken cancellationToken) =>
         {
             var receipt = await readiness.GetReceiptAsync(cancellationToken).ConfigureAwait(false);
             return Results.Ok(receipt);
@@ -121,7 +121,7 @@ public static class CoreDiagnosticsEndpoints
         // (1 output token, 10s timeout, 60s result cache). ?force=true bypasses
         // and replaces the cached result. Returns the model_probe readiness item.
         // ============================================================
-        app.MapPost("/api/v1/model-probe", async (TinadecCore.Runtime.ModelProbeService probe, bool? force, CancellationToken cancellationToken) =>
+        app.MapPost("/api/v1/model-probe", async (Liunium.Runtime.ModelProbeService probe, bool? force, CancellationToken cancellationToken) =>
         {
             var item = await probe.ProbeAsync(force == true, cancellationToken).ConfigureAwait(false);
             return Results.Ok(item);

@@ -1,4 +1,4 @@
-namespace TinadecCore.Models.Harness.Acp;
+namespace Liunium.Models.Harness.Acp;
 
 /// <summary>
 /// The process boundary an ACP session speaks through. Deliberately three streams and an exit

@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.Lifecycle;
+namespace Liunium.Lifecycle;
 
 /// <summary>Shared, provider-neutral file capture and restore primitives.</summary>
 internal static class WorkspaceSnapshotProviderSupport
@@ -151,7 +151,7 @@ internal static class WorkspaceSnapshotProviderSupport
         var prefix = fullRoot.EndsWith(Path.DirectorySeparatorChar) ? fullRoot : fullRoot + Path.DirectorySeparatorChar;
         if (!path.StartsWith(prefix, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
             throw new InvalidDataException("Snapshot path escaped the workspace root.");
-        TinadecCore.Persistence.StorageScopePaths.RejectLinks(fullRoot, path);
+        Liunium.Persistence.StorageScopePaths.RejectLinks(fullRoot, path);
         return path;
     }
 

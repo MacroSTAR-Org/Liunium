@@ -1,10 +1,10 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using TinadecCore.Abstractions;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Persistence;
+using Liunium.Abstractions;
+using Liunium.Abstractions.Ports;
+using Liunium.Persistence;
 
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 /// <summary>
 /// DmaEA module registrar. Registers the dual-layer agent orchestrator.
@@ -67,7 +67,7 @@ public sealed class DmaEAModuleRegistrar : IModuleRegistrar
         builder.Services.AddSingleton<IAgentInstanceService>(sp => sp.GetRequiredService<AgentInstanceService>());
         builder.Services.AddSingleton<IAgentToolAuthorization>(sp => sp.GetRequiredService<AgentInstanceService>());
         builder.Services.AddSingleton<IOperationalTriggerEvaluator, OperationalTriggerEvaluator>();
-        builder.Services.AddSingleton<TinadecCore.Abstractions.Ports.IOrchestrationDirectiveValidator, Orchestration.OrchestrationDirectiveValidator>();
+        builder.Services.AddSingleton<Liunium.Abstractions.Ports.IOrchestrationDirectiveValidator, Orchestration.OrchestrationDirectiveValidator>();
         builder.Services.AddSingleton<IRunReplayService, RunReplayService>();
         builder.Services.AddSingleton<IRunContextDiagnosticsService>(sp => new RunContextDiagnosticsService(
             sp.GetRequiredService<ILifecycleManager>(),

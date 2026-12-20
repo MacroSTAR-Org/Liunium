@@ -2,9 +2,9 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.TinaChat;
+namespace Liunium.TinaChat;
 
 /// <summary>
 /// A session as an organization (architecture §9.1). Everything here is additive over the chat

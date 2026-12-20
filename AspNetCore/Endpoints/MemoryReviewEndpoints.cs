@@ -1,11 +1,11 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.AgentConfiguration;
-using TinadecCore.Contracts.Dtos;
-using TinadecCore.DmaEA;
+using Liunium.Abstractions.Ports;
+using Liunium.AgentConfiguration;
+using Liunium.Contracts.Dtos;
+using Liunium.DmaEA;
 
-namespace TinadecCore.AspNetCore.Endpoints;
+namespace Liunium.AspNetCore.Endpoints;
 
 /// <summary>
 /// Human review endpoints for Core-owned memory and agent candidates. Memory
@@ -142,7 +142,7 @@ public static class MemoryReviewEndpoints
         catch (InvalidOperationException ex) { return Results.Conflict(new { code = "ALREADY_DECIDED", message = ex.Message }); }
     }
 
-    private static object ToMemoryCandidate(TinadecCore.Abstractions.Ports.MemoryCandidate candidate) => new
+    private static object ToMemoryCandidate(Liunium.Abstractions.Ports.MemoryCandidate candidate) => new
     {
         id = candidate.Id,
         source_run_id = candidate.SourceRunId,

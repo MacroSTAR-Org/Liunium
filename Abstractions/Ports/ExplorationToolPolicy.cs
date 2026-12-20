@@ -1,6 +1,6 @@
-using TinadecCore.Contracts.Dtos;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// Which runtime feature a Core-owned tool belongs to. A pack may declare a tool only when its mode's

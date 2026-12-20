@@ -1,6 +1,6 @@
-using TinadecCore.Contracts.Dtos;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// Deterministically assembles prompt fragments, agent instructions, skill contributions,

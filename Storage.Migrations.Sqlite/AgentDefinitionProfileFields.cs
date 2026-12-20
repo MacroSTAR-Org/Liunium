@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
-using TinadecCore.AgentConfiguration;
+using Liunium.AgentConfiguration;
 
-namespace TinadecCore.Storage.Migrations.Sqlite;
+namespace Liunium.Storage.Migrations.Sqlite;
 
 /// <summary>
 /// Promotes agent profile fields (system_prompt/description/enabled) into the versioned

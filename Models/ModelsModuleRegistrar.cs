@@ -6,16 +6,16 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using OpenAI;
 using System.ClientModel;
-using TinadecCore.Abstractions;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
-using TinadecCore.Models.Harness;
-using TinadecCore.Models.Harness.Acp;
-using TinadecCore.Models.Harness.Headless;
-using TinadecCore.Models.Harness.Tui;
-using TinadecCore.Persistence;
+using Liunium.Abstractions;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
+using Liunium.Models.Harness;
+using Liunium.Models.Harness.Acp;
+using Liunium.Models.Harness.Headless;
+using Liunium.Models.Harness.Tui;
+using Liunium.Persistence;
 
-namespace TinadecCore.Models;
+namespace Liunium.Models;
 
 /// <summary>Well-known model routing slot for the governance-layer read-only Live Explainer.</summary>
 public static class LiveExplainerModelSlot
@@ -499,7 +499,7 @@ internal sealed class EmbeddingProvider : IEmbeddingProvider
         var resolved = await ResolveAsync(request.TenantId, request.WorkspaceId, cancellationToken).ConfigureAwait(false);
         if (resolved.Error is not null) return Unavailable(resolved.Error);
 
-        var options = new OpenAIClientOptions { UserAgentApplicationId = TinadecCore.Abstractions.TinadecBranding.Name };
+        var options = new OpenAIClientOptions { UserAgentApplicationId = Liunium.Abstractions.TinadecBranding.Name };
         if (!string.IsNullOrWhiteSpace(resolved.BaseUrl)) options.Endpoint = new Uri(resolved.BaseUrl);
 
         var client = new OpenAIClient(new ApiKeyCredential(resolved.ApiKey!), options);

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Persistence;
+using Liunium.Persistence;
 
-namespace TinadecCore.Tools;
+namespace Liunium.Tools;
 
 public sealed class ToolsSettingsDbContext(DbContextOptions<ToolsSettingsDbContext> options) : ConfigurationProjectionDbContext(options)
 {

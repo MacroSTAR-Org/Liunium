@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Persistence;
+using Liunium.Persistence;
 
-namespace TinadecCore.Memory;
+namespace Liunium.Memory;
 
 /// <summary>Three-state lifecycle shared by projects and sessions: visible, archived, and trash (recoverable before purge).</summary>
 public static class LifecycleStatuses
@@ -245,7 +245,7 @@ public sealed class MessageRecord
 /// the local content store keys files by SHA-256, so identical
 /// bytes from two uploads share one file and a row deletion that removed the file would
 /// corrupt the survivor. Garbage accrues until a refcounting sweep exists; that is the
-/// deliberate trade-off, recorded in TinadecCore/AGENTS.md.
+/// deliberate trade-off, recorded in Liunium/AGENTS.md.
 /// </summary>
 public sealed class MessageAttachmentRecord
 {

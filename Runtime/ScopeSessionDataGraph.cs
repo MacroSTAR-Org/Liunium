@@ -4,15 +4,15 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using TinadecCore.AgentGraph;
-using TinadecCore.DmaEA;
-using TinadecCore.Governance;
-using TinadecCore.Lifecycle;
-using TinadecCore.Memory;
-using TinadecCore.TinaChat;
-using TinadecCore.Abstractions.Ports;
+using Liunium.AgentGraph;
+using Liunium.DmaEA;
+using Liunium.Governance;
+using Liunium.Lifecycle;
+using Liunium.Memory;
+using Liunium.TinaChat;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 public sealed record SessionEntityRows(Type ContextType, Type EntityType, IReadOnlyList<object> Rows);
 public sealed record SessionDataGraph(Guid SessionId, IReadOnlyList<Guid> RunIds, IReadOnlyList<SessionEntityRows> Entities, IReadOnlyList<string> ContentReferences);
@@ -182,8 +182,8 @@ public static class ScopeSessionDataGraph
     public static async Task<IReadOnlyList<string>> ReadContentReferencesAsync(IServiceProvider services, CancellationToken ct)
     {
         var references = new HashSet<string>(StringComparer.Ordinal);
-        var types = Contexts.Concat([typeof(TinadecCore.AgentConfiguration.AgentConfigurationDbContext), typeof(TinadecCore.Models.ModelControlDbContext),
-            typeof(TinadecCore.Prompts.PromptControlDbContext), typeof(TinadecCore.Skills.IntegrationDbContext), typeof(TinadecCore.Tools.ToolsSettingsDbContext)]);
+        var types = Contexts.Concat([typeof(Liunium.AgentConfiguration.AgentConfigurationDbContext), typeof(Liunium.Models.ModelControlDbContext),
+            typeof(Liunium.Prompts.PromptControlDbContext), typeof(Liunium.Skills.IntegrationDbContext), typeof(Liunium.Tools.ToolsSettingsDbContext)]);
         foreach (var type in types)
         {
             await using var db = await OpenAsync(services, type, ct).ConfigureAwait(false);

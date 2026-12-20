@@ -2,9 +2,9 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.Tools;
+namespace Liunium.Tools;
 
 /// <summary>The versioned configuration contract, including immutable provider safety ceilings.</summary>
 public static class ToolSettingsSchema

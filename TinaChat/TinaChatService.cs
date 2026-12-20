@@ -5,11 +5,11 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
-using TinadecCore.Persistence;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
+using Liunium.Persistence;
 
-namespace TinadecCore.TinaChat;
+namespace Liunium.TinaChat;
 
 public sealed partial class TinaChatService(
     IDbContextFactory<TinaChatDbContext> factory,

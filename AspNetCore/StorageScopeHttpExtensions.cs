@@ -1,7 +1,7 @@
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Runtime;
+using Liunium.Abstractions.Ports;
+using Liunium.Runtime;
 
-namespace TinadecCore.AspNetCore;
+namespace Liunium.AspNetCore;
 
 public static class StorageScopeHttpExtensions
 {

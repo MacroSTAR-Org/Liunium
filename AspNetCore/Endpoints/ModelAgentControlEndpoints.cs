@@ -1,14 +1,14 @@
 using System.Globalization;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.AgentConfiguration;
-using TinadecCore.Contracts.Dtos;
-using TinadecCore.Lifecycle;
-using TinadecCore.Memory;
-using TinadecCore.Models;
+using Liunium.Abstractions.Ports;
+using Liunium.AgentConfiguration;
+using Liunium.Contracts.Dtos;
+using Liunium.Lifecycle;
+using Liunium.Memory;
+using Liunium.Models;
 
-namespace TinadecCore.AspNetCore.Endpoints;
+namespace Liunium.AspNetCore.Endpoints;
 
 public static class ModelAgentControlEndpoints
 {

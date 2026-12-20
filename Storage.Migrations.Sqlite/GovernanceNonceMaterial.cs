@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
-using TinadecCore.Governance;
+using Liunium.Governance;
 
-namespace TinadecCore.Storage.Migrations.Sqlite;
+namespace Liunium.Storage.Migrations.Sqlite;
 
 [DbContext(typeof(GovernanceDbContext))]
 [Migration("202608220008_GovernanceNonceMaterial")]

@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\AgentConfiguration\Liunium.AgentConfiguration.csproj" />
+    <ProjectReference Include="..\..\Contracts\Liunium.Contracts.csproj" />
+    <ProjectReference Include="..\..\Abstractions\Liunium.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Persistence\Liunium.Persistence.csproj" />
+    <ProjectReference Include="..\..\Strategies\Liunium.Strategies.fsproj" />
+    <ProjectReference Include="..\..\DmaEA\Liunium.DmaEA.csproj" />
+    <ProjectReference Include="..\..\Models\Liunium.Models.csproj" />
+    <ProjectReference Include="..\..\Context\Liunium.Context.csproj" />
+    <ProjectReference Include="..\..\Prompts\Liunium.Prompts.csproj" />
+    <ProjectReference Include="..\..\Memory\Liunium.Memory.csproj" />
+    <ProjectReference Include="..\..\Skills\Liunium.Skills.csproj" />
+    <ProjectReference Include="..\..\LoopGuard\Liunium.LoopGuard.csproj" />
+    <ProjectReference Include="..\..\Lifecycle\Liunium.Lifecycle.csproj" />
+    <ProjectReference Include="..\..\Governance\Liunium.Governance.csproj" />
+    <ProjectReference Include="..\..\Runtime\Liunium.Runtime.csproj" />
+    <ProjectReference Include="..\..\AspNetCore\Liunium.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\Api\Liunium.Api.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="NetArchTest.Rules" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

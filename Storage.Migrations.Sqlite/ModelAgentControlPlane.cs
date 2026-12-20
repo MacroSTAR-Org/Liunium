@@ -1,12 +1,12 @@
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
-using TinadecCore.AgentConfiguration;
-using TinadecCore.DmaEA;
-using TinadecCore.Lifecycle;
-using TinadecCore.Memory;
-using TinadecCore.Models;
+using Liunium.AgentConfiguration;
+using Liunium.DmaEA;
+using Liunium.Lifecycle;
+using Liunium.Memory;
+using Liunium.Models;
 
-namespace TinadecCore.Storage.Migrations.Sqlite;
+namespace Liunium.Storage.Migrations.Sqlite;
 
 [DbContext(typeof(AgentConfigurationDbContext))]
 [Migration("202608270001_AgentModelDirectory")]

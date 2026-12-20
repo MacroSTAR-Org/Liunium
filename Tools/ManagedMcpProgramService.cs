@@ -4,12 +4,12 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.DependencyInjection;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
 using Tomlyn;
 using Tomlyn.Model;
 
-namespace TinadecCore.Tools;
+namespace Liunium.Tools;
 
 /// <summary>Owns explicit program installation, independently of MCP resource registration.</summary>
 public sealed class ManagedMcpProgramService(IMcpResourceRegistry resources, IScopeStorageLocations locations,

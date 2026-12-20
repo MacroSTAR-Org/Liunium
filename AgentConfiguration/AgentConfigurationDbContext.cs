@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Persistence;
+using Liunium.Persistence;
 
-namespace TinadecCore.AgentConfiguration;
+namespace Liunium.AgentConfiguration;
 
 /// <summary>
 /// Isolated agent/mode/prompt configuration store.

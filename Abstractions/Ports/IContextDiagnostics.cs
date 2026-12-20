@@ -1,6 +1,6 @@
-using TinadecCore.Contracts.Dtos;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// Caller execution boundary passed when gathering live server-side context sources or run diagnostics.
@@ -23,7 +23,7 @@ public sealed record WinnowingAuditOptions(
 
 /// <summary>
 /// Optional cross-module catalog reader implemented by the Runtime composition layer so
-/// <c>TinadecCore.Context</c> can audit active AgentDefinitions, AgentModes, PromptPipelines,
+/// <c>Liunium.Context</c> can audit active AgentDefinitions, AgentModes, PromptPipelines,
 /// and Tool manifests without directly referencing sibling business modules.
 /// </summary>
 public interface IContextAuditCatalogReader
@@ -36,7 +36,7 @@ public interface IContextAuditCatalogReader
 
 /// <summary>
 /// Optional cross-module reader for persisted model invocations of a single run so
-/// <c>TinadecCore.DmaEA</c> never directly references <c>TinadecCore.Lifecycle</c>.
+/// <c>Liunium.DmaEA</c> never directly references <c>Liunium.Lifecycle</c>.
 /// </summary>
 public interface IRunModelInvocationReader
 {

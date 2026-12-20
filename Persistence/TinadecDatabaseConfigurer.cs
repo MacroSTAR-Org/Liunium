@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 internal sealed class TinadecDatabaseConfigurer : ITinadecDatabaseConfigurer, IDisposable
 {
@@ -51,7 +51,7 @@ internal sealed class TinadecDatabaseConfigurer : ITinadecDatabaseConfigurer, ID
         {
             throw new InvalidOperationException(
                 _connectionInfo.Provider == DatabaseProvider.PostgreSql
-                    ? "PostgreSQL is not configured. Set ConnectionStrings:TinadecCore (or the configured name)."
+                    ? "PostgreSQL is not configured. Set ConnectionStrings:Liunium (or the configured name)."
                     : "SQLite is not configured. Set TinadecPersistence:Sqlite:DatabasePath.");
         }
 
@@ -68,7 +68,7 @@ internal sealed class TinadecDatabaseConfigurer : ITinadecDatabaseConfigurer, ID
                 options.ReplaceService<IModelCacheKeyFactory, ScopeModelCacheKeyFactory>();
                 options.UseNpgsql(connection.ConnectionString, db =>
                 {
-                    db.MigrationsAssembly("TinadecCore.Storage.Migrations.PostgreSql");
+                    db.MigrationsAssembly("Liunium.Storage.Migrations.PostgreSql");
                     if (_options.PostgreSql.Schema is { } historySchema)
                         db.MigrationsHistoryTable("__EFMigrationsHistory", historySchema);
                     db.UseVector();
@@ -78,7 +78,7 @@ internal sealed class TinadecDatabaseConfigurer : ITinadecDatabaseConfigurer, ID
                 var commandTimeoutSeconds = Math.Clamp((_options.Sqlite.BusyTimeoutMs + 999) / 1000, 15, 120);
                 options.UseSqlite(_connectionInfo.ConnectionString, db =>
                 {
-                    db.MigrationsAssembly("TinadecCore.Storage.Migrations.Sqlite");
+                    db.MigrationsAssembly("Liunium.Storage.Migrations.Sqlite");
                     db.CommandTimeout(commandTimeoutSeconds);
                 });
                 options.AddInterceptors(_sqliteInterceptor);

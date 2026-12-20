@@ -1,8 +1,8 @@
 using System.Text.Json.Serialization;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.DmaEA.Orchestration;
+using Liunium.Abstractions.Ports;
+using Liunium.DmaEA.Orchestration;
 
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 internal sealed class FullDuplexCheckpointV1
 {

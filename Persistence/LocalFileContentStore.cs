@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 internal sealed class LocalFileContentStore : IContentStore
 {

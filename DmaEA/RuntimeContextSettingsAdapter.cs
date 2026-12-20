@@ -1,6 +1,6 @@
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 /// <summary>Keeps Context module reads aligned with valid-only TOML hot reloads.</summary>
 internal sealed class RuntimeContextSettingsAdapter : IRuntimeContextSettings

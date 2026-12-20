@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace TinadecCore.Contracts.Dtos;
+namespace Liunium.Contracts.Dtos;
 
 /// <summary>Wire request models for the governance control plane.</summary>
 public sealed class PermissionDecisionRequestDto

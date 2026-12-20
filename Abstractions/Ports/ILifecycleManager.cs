@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// Manages run/task/agent/tool/approval state and audit events.
@@ -206,7 +206,7 @@ public interface ILifecycleManager
         object taskNode,
         CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyList<TinadecCore.Contracts.Events.EventEnvelope>> ReplayEventsAsync(
+    Task<IReadOnlyList<Liunium.Contracts.Events.EventEnvelope>> ReplayEventsAsync(
         Guid? sessionId,
         long afterSequence,
         CancellationToken cancellationToken = default);

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Description>SQLite migrations for Tinadec Harness.</Description>
+    <IsPackable>true</IsPackable>
+    <RootNamespace>Liunium.Storage.Migrations.Sqlite</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Memory\Liunium.Memory.csproj" />
+    <ProjectReference Include="..\Lifecycle\Liunium.Lifecycle.csproj" />
+    <ProjectReference Include="..\Governance\Liunium.Governance.csproj" />
+    <ProjectReference Include="..\Tenancy\Liunium.Tenancy.csproj" />
+    <ProjectReference Include="..\AgentConfiguration\Liunium.AgentConfiguration.csproj" />
+    <ProjectReference Include="..\Models\Liunium.Models.csproj" />
+    <ProjectReference Include="..\Prompts\Liunium.Prompts.csproj" />
+    <ProjectReference Include="..\DmaEA\Liunium.DmaEA.csproj" />
+    <ProjectReference Include="..\Skills\Liunium.Skills.csproj" />
+    <ProjectReference Include="..\Tools\Liunium.Tools.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+  </ItemGroup>
+</Project>

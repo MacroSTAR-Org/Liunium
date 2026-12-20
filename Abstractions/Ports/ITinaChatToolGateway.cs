@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// Executes the TinaChat tools from inside a governed run. The Tools module owns dispatch and

@@ -1,11 +1,11 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 using Tomlyn;
 using Tomlyn.Model;
 
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 /// <summary>
 /// Brings an established <c>runtime.toml</c> up to the policy baseline this build ships.

@@ -7,15 +7,15 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Abstractions;
-using TinadecCore.Lifecycle;
-using TinadecCore.Memory;
-using TinadecCore.Persistence;
+using Liunium.Abstractions.Ports;
+using Liunium.Abstractions;
+using Liunium.Lifecycle;
+using Liunium.Memory;
+using Liunium.Persistence;
 using Tomlyn;
 using Tomlyn.Model;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 public sealed record OpenStorageScopeRequest(string ProjectPath, string? Name = null, string? Backend = null,
     string? StorageRoot = null, string? PostgresConnectionReference = null,

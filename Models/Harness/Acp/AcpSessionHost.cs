@@ -1,8 +1,8 @@
 using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
-using TinadecCore.Persistence;
+using Liunium.Persistence;
 
-namespace TinadecCore.Models.Harness.Acp;
+namespace Liunium.Models.Harness.Acp;
 
 /// <summary>
 /// Opens, caches, and tears down hosted ACP sessions. Single-agent runs share one live session per

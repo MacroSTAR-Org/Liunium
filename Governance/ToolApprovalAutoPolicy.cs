@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Options;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.Governance;
+namespace Liunium.Governance;
 
 /// <summary>
 /// Governance-side implementation of the auto-approve policy for durable tool

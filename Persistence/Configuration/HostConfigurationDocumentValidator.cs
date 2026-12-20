@@ -1,8 +1,8 @@
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 using Tomlyn;
 using Tomlyn.Model;
 
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 internal sealed class HostConfigurationDocumentValidator(string documentId) : IConfigurationDocumentValidator
 {

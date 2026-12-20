@@ -1,8 +1,8 @@
 using System.ComponentModel;
 using System.Diagnostics;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.Lifecycle;
+namespace Liunium.Lifecycle;
 
 /// <summary>
 /// Git-aware workspace provider. Every Git invocation uses

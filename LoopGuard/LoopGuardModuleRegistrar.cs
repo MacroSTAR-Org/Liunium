@@ -1,9 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
-using TinadecCore.Abstractions;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Strategies;
+using Liunium.Abstractions;
+using Liunium.Abstractions.Ports;
+using Liunium.Strategies;
 
-namespace TinadecCore.LoopGuard;
+namespace Liunium.LoopGuard;
 
 /// <summary>
 /// Registers the loop guard.

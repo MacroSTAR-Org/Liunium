@@ -1,10 +1,10 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
-using TinadecCore.Persistence;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
+using Liunium.Persistence;
 
-namespace TinadecCore.TinaChat;
+namespace Liunium.TinaChat;
 
 /// <summary>
 /// The session owner's view of its organization. The owner acts as the organization's human member,

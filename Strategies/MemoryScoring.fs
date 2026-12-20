@@ -1,8 +1,8 @@
-module TinadecCore.Strategies.MemoryScoring
+module Liunium.Strategies.MemoryScoring
 
 open System
 open System.Collections.Generic
-open TinadecCore.Abstractions.Ports
+open Liunium.Abstractions.Ports
 
 /// <summary>
 /// Computes a simple relevance score for memory entries based on keyword overlap.

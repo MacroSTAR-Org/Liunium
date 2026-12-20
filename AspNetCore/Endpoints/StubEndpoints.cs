@@ -2,12 +2,12 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
-using TinadecCore.DmaEA;
-using TinadecCore.Runtime;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
+using Liunium.DmaEA;
+using Liunium.Runtime;
 
-namespace TinadecCore.AspNetCore.Endpoints;
+namespace Liunium.AspNetCore.Endpoints;
 
 /// <summary>
 /// Extension methods that register all stub Core endpoints
@@ -38,7 +38,7 @@ public static class StubEndpoints
     private static void MapReadinessStubs(this IEndpointRouteBuilder app)
     {
         // [Deprecated] Use GET /api/v1/readiness (unified receipt) instead.
-        app.MapGet("/api/v1/doctor", async (TinadecCore.Runtime.ReadinessService readiness, CancellationToken ct) =>
+        app.MapGet("/api/v1/doctor", async (Liunium.Runtime.ReadinessService readiness, CancellationToken ct) =>
         {
             var receipt = await readiness.GetReceiptAsync(ct).ConfigureAwait(false);
             return Results.Ok(new
@@ -58,7 +58,7 @@ public static class StubEndpoints
 
         // [Deprecated] Use GET /api/v1/readiness + POST /api/v1/model-probe instead.
         // Legacy shape: two-state ready|warning projection of the model layers.
-        app.MapGet("/api/v1/model-readiness", async (TinadecCore.Runtime.ReadinessService readiness, CancellationToken ct) =>
+        app.MapGet("/api/v1/model-readiness", async (Liunium.Runtime.ReadinessService readiness, CancellationToken ct) =>
         {
             var receipt = await readiness.GetReceiptAsync(ct).ConfigureAwait(false);
             var items = receipt.Items.ToDictionary(item => item.Id, item => item);
@@ -127,7 +127,7 @@ public static class StubEndpoints
 
         // [Deprecated] Use GET /api/v1/readiness (agent_pack/default_mode/model_* items) instead.
         // Legacy shape kept; numeric counters are no longer faked beyond the provider count.
-        app.MapGet("/api/v1/model-catalog-readiness", async (TinadecCore.Runtime.ReadinessService readiness, CancellationToken ct) =>
+        app.MapGet("/api/v1/model-catalog-readiness", async (Liunium.Runtime.ReadinessService readiness, CancellationToken ct) =>
         {
             var receipt = await readiness.GetReceiptAsync(ct).ConfigureAwait(false);
             var items = receipt.Items.ToDictionary(item => item.Id, item => item);

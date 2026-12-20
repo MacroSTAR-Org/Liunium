@@ -1,10 +1,10 @@
 using System.Text.Json;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Persistence;
+using Liunium.Abstractions.Ports;
+using Liunium.Persistence;
 using Tomlyn;
 using Tomlyn.Model;
 
-namespace TinadecCore.Tools;
+namespace Liunium.Tools;
 
 internal sealed class ToolSettingsDocumentValidator : IConfigurationDocumentValidator
 {

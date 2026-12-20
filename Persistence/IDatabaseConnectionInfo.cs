@@ -1,4 +1,4 @@
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 /// <summary>
 /// Resolved connection information for the active database provider.

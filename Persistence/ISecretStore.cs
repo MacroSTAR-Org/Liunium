@@ -1,6 +1,6 @@
 using System.Runtime.Versioning;
 
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 /// <summary>Secret material boundary. Relational records never contain plaintext or encrypted secret values.</summary>
 public interface ISecretStore

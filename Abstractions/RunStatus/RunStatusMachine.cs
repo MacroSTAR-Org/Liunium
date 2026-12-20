@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions;
+namespace Liunium.Abstractions;
 
 /// <summary>
 /// Single source of truth for the 12-state run status vocabulary and its legal

@@ -2,12 +2,12 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using TinadecCore.Abstractions;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.DmaEA;
-using TinadecCore.Lifecycle;
+using Liunium.Abstractions;
+using Liunium.Abstractions.Ports;
+using Liunium.DmaEA;
+using Liunium.Lifecycle;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 /// <summary>
 /// Single orchestration point for durable recovery (plan §4.3 item 5). One hosted

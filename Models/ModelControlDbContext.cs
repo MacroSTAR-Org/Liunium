@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Persistence;
+using Liunium.Persistence;
 
-namespace TinadecCore.Models;
+namespace Liunium.Models;
 
 public sealed class ModelControlDbContext : ConfigurationProjectionDbContext
 {

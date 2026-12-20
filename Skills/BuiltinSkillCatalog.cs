@@ -3,9 +3,9 @@ using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.Skills;
+namespace Liunium.Skills;
 
 /// <summary>One file inside an embedded built-in skill package.</summary>
 public sealed record BuiltinSkillFile(string Path, byte[] Bytes, string ContentHash);

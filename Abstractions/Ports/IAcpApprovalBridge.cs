@@ -1,8 +1,8 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// ACP <c>session/request_permission</c> check context bridged from an external harness process
-/// into TinadecCore's workspace/write-scope policy and interactive approval gate (#36).
+/// into Liunium's workspace/write-scope policy and interactive approval gate (#36).
 /// </summary>
 public sealed record AcpPermissionCheckRequest(
     string SessionId,

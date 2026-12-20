@@ -1,10 +1,10 @@
 using System.Text;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Persistence;
+using Liunium.Abstractions.Ports;
+using Liunium.Persistence;
 using Tomlyn;
 using Tomlyn.Model;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 /// <summary>Host-owned identity remains stable for one user storage root; it is not editable configuration.</summary>
 public static class UserStorageIdentity

@@ -4,9 +4,9 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
-using TinadecCore.Abstractions;
+using Liunium.Abstractions;
 
-namespace TinadecCore.Models.Harness;
+namespace Liunium.Models.Harness;
 
 /// <summary>
 /// Chat-only client for the opencode <c>serve</c> HTTP/SSE surface. Creates a session, streams a

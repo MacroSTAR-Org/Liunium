@@ -1,8 +1,8 @@
 using System.Text;
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.TinaChat;
+namespace Liunium.TinaChat;
 
 public sealed partial class TinaChatService : ITinaChatExecutionResults
 {

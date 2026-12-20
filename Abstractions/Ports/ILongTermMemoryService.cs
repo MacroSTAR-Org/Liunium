@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>Reviewed long-term memory service. Candidates are never retrieval-visible.</summary>
 public interface ILongTermMemoryService

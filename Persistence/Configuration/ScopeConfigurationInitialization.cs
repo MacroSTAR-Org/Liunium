@@ -1,7 +1,7 @@
 using System.Text;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 /// <summary>First-install seeding may create a file once; an established file must be restored explicitly.</summary>
 public static class ScopeConfigurationInitialization

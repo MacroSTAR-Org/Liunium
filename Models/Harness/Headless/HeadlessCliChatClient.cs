@@ -4,9 +4,9 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Channels;
 using Microsoft.Extensions.AI;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.Models.Harness.Headless;
+namespace Liunium.Models.Harness.Headless;
 
 /// <summary>
 /// Runs one turn of a harness as a headless one-shot and returns its answer, so a local agent can be

@@ -1,4 +1,4 @@
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 public enum DatabaseReadinessState
 {

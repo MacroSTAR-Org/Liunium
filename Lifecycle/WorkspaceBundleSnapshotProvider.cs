@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.Lifecycle;
+namespace Liunium.Lifecycle;
 
 /// <summary>One bounded snapshot with root-qualified references and provider state for every source.</summary>
 internal sealed class WorkspaceBundleSnapshotProvider(IWorkspaceDefinitionProvider workspace,

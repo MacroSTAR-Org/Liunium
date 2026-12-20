@@ -1,4 +1,4 @@
-namespace TinadecCore.AspNetCore.Endpoints;
+namespace Liunium.AspNetCore.Endpoints;
 
 /// <summary>
 /// The live event feed's resume cursor. Sequences are allocated per run, so a single number

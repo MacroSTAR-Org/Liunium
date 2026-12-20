@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace TinadecCore.Contracts.Dtos;
+namespace Liunium.Contracts.Dtos;
 
 /// <summary>Body for POST /api/v1/agent-evolution/generate.</summary>
 public sealed record GenerateProposalRequest(

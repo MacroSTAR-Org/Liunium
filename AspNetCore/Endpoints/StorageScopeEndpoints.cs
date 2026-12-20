@@ -1,8 +1,8 @@
 using System.Text.Json.Serialization;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Runtime;
+using Liunium.Abstractions.Ports;
+using Liunium.Runtime;
 
-namespace TinadecCore.AspNetCore.Endpoints;
+namespace Liunium.AspNetCore.Endpoints;
 
 public static class StorageScopeEndpoints
 {

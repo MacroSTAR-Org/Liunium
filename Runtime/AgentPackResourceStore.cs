@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.DmaEA;
-using TinadecCore.Lifecycle;
-using TinadecCore.Memory;
-using TinadecCore.Persistence;
+using Liunium.Abstractions.Ports;
+using Liunium.DmaEA;
+using Liunium.Lifecycle;
+using Liunium.Memory;
+using Liunium.Persistence;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 /// <summary>
 /// Run-state side of an agent-pack purge, implemented in the composition root so

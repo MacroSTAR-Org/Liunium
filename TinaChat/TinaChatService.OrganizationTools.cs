@@ -2,9 +2,9 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.TinaChat;
+namespace Liunium.TinaChat;
 
 /// <summary>
 /// The organization tools (architecture §9.1): one implementation, two callers. An in-run agent calls

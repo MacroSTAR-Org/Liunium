@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 
-namespace TinadecCore.Abstractions;
+namespace Liunium.Abstractions;
 
 /// <summary>
 /// Logging is a side channel: durable state is authoritative. A failing log

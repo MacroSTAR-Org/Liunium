@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.AgentConfiguration;
+using Liunium.AgentConfiguration;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 /// <summary>
 /// The user scope's AgentConfiguration database is the application-level source for

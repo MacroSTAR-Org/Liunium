@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 /// <summary>
 /// ConversationIdentity resolution (DmaEA graph orchestration): picks the mode

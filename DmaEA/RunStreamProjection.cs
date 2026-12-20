@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 /// <summary>
 /// The live positions of every run whose stream a client is following, kept in memory so a

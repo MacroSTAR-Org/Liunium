@@ -1,19 +1,19 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
-using TinadecCore.Runtime;
+using Liunium.Runtime;
 
-namespace TinadecCore.AspNetCore;
+namespace Liunium.AspNetCore;
 
 /// <summary>
-/// HTTP composition for embeddable TinadecCore hosting. Pair with
+/// HTTP composition for embeddable Liunium hosting. Pair with
 /// <c>AddTinadecPersistence</c> + <c>AddTinadecCore()</c> on the service side
 /// and <c>MapTinadecCore()</c> on the endpoint side.
 /// </summary>
 public static class TinadecCoreHttpExtensions
 {
     /// <summary>
-    /// Registers the HTTP-facing services shared by every TinadecCore endpoint:
+    /// Registers the HTTP-facing services shared by every Liunium endpoint:
     /// snake_case JSON, RFC 9457 validation ProblemDetails, trace_id enrichment,
     /// and the scoped control-plane/session lifecycle services.
     /// </summary>
@@ -26,7 +26,7 @@ public static class TinadecCoreHttpExtensions
                 System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
         });
         services.AddSingleton<ServerFailureJournal>();
-        services.AddSingleton<TinadecCore.Abstractions.Ports.IServerFailureReader>(sp => sp.GetRequiredService<ServerFailureJournal>());
+        services.AddSingleton<Liunium.Abstractions.Ports.IServerFailureReader>(sp => sp.GetRequiredService<ServerFailureJournal>());
         services.Configure<ApiBehaviorOptions>(options =>
         {
             options.InvalidModelStateResponseFactory = context =>
@@ -119,19 +119,19 @@ public static class TinadecCoreHttpExtensions
                 // invalid_request, context_conflict, model_not_configured, run_not_found, forbidden, conflict
                 var (status, code, detail) = exception switch
                 {
-                    TinadecCore.Abstractions.Ports.ConfigurationDocumentException configuration =>
+                    Liunium.Abstractions.Ports.ConfigurationDocumentException configuration =>
                         (configuration.Code == "workspace_authorization_required" ? 403 : configuration.Code.Contains("conflict", StringComparison.Ordinal) ? 412 : 400, configuration.Code, configuration.Message),
-                    TinadecCore.Abstractions.Ports.ToolSettingsException toolSettings => (toolSettings.StatusCode, toolSettings.Code, toolSettings.Message),
-                    TinadecCore.Abstractions.Ports.LifecycleHookException lifecycleHook => (lifecycleHook.StatusCode, lifecycleHook.Code, lifecycleHook.Message),
-                    TinadecCore.Abstractions.Ports.ModelProfileException modelProfile => (modelProfile.StatusCode, modelProfile.Code, modelProfile.Message),
-                    TinadecCore.Abstractions.Ports.PromptFragmentException promptFragment => (promptFragment.StatusCode, promptFragment.Code, promptFragment.Message),
-                    TinadecCore.Abstractions.Ports.ApprovalRuleException approvalRule => (approvalRule.StatusCode, approvalRule.Code, approvalRule.Message),
-                    TinadecCore.Abstractions.Ports.EnvironmentRegistryException environmentRegistry => (environmentRegistry.StatusCode, environmentRegistry.Code, environmentRegistry.Message),
-                    TinadecCore.Abstractions.Ports.TinaChatException chat => (chat.StatusCode, chat.Code, chat.Message),
-                    TinadecCore.Abstractions.Ports.PeerException peer => (peer.StatusCode, peer.Code, peer.Message),
-                    TinadecCore.AgentConfiguration.AgentPackDomainException ape => (ape.StatusCode, ape.Code, ape.Message),
-                    TinadecCore.DmaEA.RunAdmissionException rae when rae.Code == "CONTEXT_REVISION_CONFLICT" => (StatusCodes.Status409Conflict, "context_conflict", rae.Message),
-                    TinadecCore.DmaEA.RunAdmissionException rae => (StatusCodes.Status409Conflict, "conflict", rae.Message),
+                    Liunium.Abstractions.Ports.ToolSettingsException toolSettings => (toolSettings.StatusCode, toolSettings.Code, toolSettings.Message),
+                    Liunium.Abstractions.Ports.LifecycleHookException lifecycleHook => (lifecycleHook.StatusCode, lifecycleHook.Code, lifecycleHook.Message),
+                    Liunium.Abstractions.Ports.ModelProfileException modelProfile => (modelProfile.StatusCode, modelProfile.Code, modelProfile.Message),
+                    Liunium.Abstractions.Ports.PromptFragmentException promptFragment => (promptFragment.StatusCode, promptFragment.Code, promptFragment.Message),
+                    Liunium.Abstractions.Ports.ApprovalRuleException approvalRule => (approvalRule.StatusCode, approvalRule.Code, approvalRule.Message),
+                    Liunium.Abstractions.Ports.EnvironmentRegistryException environmentRegistry => (environmentRegistry.StatusCode, environmentRegistry.Code, environmentRegistry.Message),
+                    Liunium.Abstractions.Ports.TinaChatException chat => (chat.StatusCode, chat.Code, chat.Message),
+                    Liunium.Abstractions.Ports.PeerException peer => (peer.StatusCode, peer.Code, peer.Message),
+                    Liunium.AgentConfiguration.AgentPackDomainException ape => (ape.StatusCode, ape.Code, ape.Message),
+                    Liunium.DmaEA.RunAdmissionException rae when rae.Code == "CONTEXT_REVISION_CONFLICT" => (StatusCodes.Status409Conflict, "context_conflict", rae.Message),
+                    Liunium.DmaEA.RunAdmissionException rae => (StatusCodes.Status409Conflict, "conflict", rae.Message),
                     UnauthorizedAccessException => (StatusCodes.Status403Forbidden, "forbidden", exception.Message),
                     ArgumentException => (StatusCodes.Status400BadRequest, "invalid_request", exception.Message),
                     // Minimal-API throws this before the handler ever runs when a required route or
@@ -159,7 +159,7 @@ public static class TinadecCoreHttpExtensions
                 problem.Extensions["code"] = code;
                 AddClassification(problem, code, status);
                 problem.Extensions["trace_id"] = context.TraceIdentifier;
-                if (exception is TinadecCore.Abstractions.Ports.ConfigurationDocumentException configurationError)
+                if (exception is Liunium.Abstractions.Ports.ConfigurationDocumentException configurationError)
                     problem.Extensions["diagnostics"] = configurationError.Diagnostics;
                 context.Response.StatusCode = status;
                 await context.Response.WriteAsJsonAsync(

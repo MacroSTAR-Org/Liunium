@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <RootNamespace>Liunium.Memory</RootNamespace>
+    <Description>Memory: session serialization, chat history, retention policy, provenance.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Abstractions\Liunium.Abstractions.csproj" />
+    <ProjectReference Include="..\Strategies\Liunium.Strategies.fsproj" />
+    <ProjectReference Include="..\Persistence\Liunium.Persistence.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
+
+</Project>

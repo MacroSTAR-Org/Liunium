@@ -1,11 +1,11 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Persistence;
+using Liunium.Abstractions.Ports;
+using Liunium.Persistence;
 using Tomlyn;
 using Tomlyn.Model;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 public static class StorageHostBootstrap
 {

@@ -1,8 +1,8 @@
 using System.Text.Json;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Events;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Events;
 
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 /// <summary>
 /// Rebuilds a durable run timeline from the event journal. Serves supervision

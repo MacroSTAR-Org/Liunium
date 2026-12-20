@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.Models;
+namespace Liunium.Models;
 
 /// <summary>
 /// Settings for the model health breaker (config section <c>TinadecModelHealth</c>).

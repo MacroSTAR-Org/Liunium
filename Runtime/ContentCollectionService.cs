@@ -2,9 +2,9 @@ using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.DependencyInjection;
-using TinadecCore.Persistence;
+using Liunium.Persistence;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 public sealed record ContentCollectionPreview(string PreviewId, string StorageId, long FileCount, long SizeBytes,
     IReadOnlyList<string> References, DateTimeOffset ExpiresAt);
@@ -16,7 +16,7 @@ public sealed class ContentCollectionService(IStorageScopeRegistry registry)
     public async Task<ContentCollectionPreview> PreviewAsync(string storageId, CancellationToken ct)
     {
         await using var lease = await registry.AcquireExclusiveAsync(storageId, ct).ConfigureAwait(false);
-        using var contentLease = lease.Services.GetRequiredService<TinadecCore.Abstractions.Ports.IContentLeaseRegistry>().AcquireMaintenance();
+        using var contentLease = lease.Services.GetRequiredService<Liunium.Abstractions.Ports.IContentLeaseRegistry>().AcquireMaintenance();
         await StorageMaintenanceService.RequireIdleAsync(lease.Services, ct).ConfigureAwait(false);
         var files = await UnreachableAsync(lease, ct).ConfigureAwait(false);
         var paths = lease.Services.GetRequiredService<StoragePaths>();
@@ -30,7 +30,7 @@ public sealed class ContentCollectionService(IStorageScopeRegistry registry)
         if (!_previews.TryRemove(previewId, out var pending) || pending.Preview.StorageId != storageId || pending.Preview.ExpiresAt < DateTimeOffset.UtcNow)
             throw new InvalidOperationException("Content collection preview is absent, expired or belongs to another scope.");
         await using var lease = await registry.AcquireExclusiveAsync(storageId, ct).ConfigureAwait(false);
-        using var contentLease = lease.Services.GetRequiredService<TinadecCore.Abstractions.Ports.IContentLeaseRegistry>().AcquireMaintenance();
+        using var contentLease = lease.Services.GetRequiredService<Liunium.Abstractions.Ports.IContentLeaseRegistry>().AcquireMaintenance();
         await StorageMaintenanceService.RequireIdleAsync(lease.Services, ct).ConfigureAwait(false);
         var files = await UnreachableAsync(lease, ct).ConfigureAwait(false);
         if (Fingerprint(files) != pending.Fingerprint) throw new InvalidOperationException("Content references changed after the preview; refresh it before collecting.");

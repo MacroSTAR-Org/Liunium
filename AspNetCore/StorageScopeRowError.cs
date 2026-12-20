@@ -1,8 +1,8 @@
 using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.AspNetCore;
+namespace Liunium.AspNetCore;
 
 /// <summary>A failed row keeps its cause without turning unrelated workspaces into failures.</summary>
 internal sealed record StorageScopeRowError(

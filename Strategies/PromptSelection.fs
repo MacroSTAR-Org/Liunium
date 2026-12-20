@@ -1,4 +1,4 @@
-module TinadecCore.Strategies.PromptSelection
+module Liunium.Strategies.PromptSelection
 
 open System
 open System.Collections.Generic

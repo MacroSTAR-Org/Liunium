@@ -1,10 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
-using TinadecCore.Persistence;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
+using Liunium.Persistence;
 
-namespace TinadecCore.Tools;
+namespace Liunium.Tools;
 
 /// <summary>Managed MCP resources projected from the scope mcp.toml configuration.</summary>
 public sealed class McpResourceRegistry(IDbContextFactory<ToolsSettingsDbContext> factory, ITenantContextAccessor tenant,

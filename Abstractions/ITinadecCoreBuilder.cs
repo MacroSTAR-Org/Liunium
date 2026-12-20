@@ -1,10 +1,10 @@
 using Microsoft.Extensions.DependencyInjection;
-using TinadecCore.Contracts.Dtos;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.Abstractions;
+namespace Liunium.Abstractions;
 
 /// <summary>
-/// Builder for composing TinadecCore modules into a DI container.
+/// Builder for composing Liunium modules into a DI container.
 /// Each module provides an <c>AddTinadec...()</c> extension method on this builder.
 /// </summary>
 public interface ITinadecCoreBuilder

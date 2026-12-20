@@ -1,4 +1,4 @@
-namespace TinadecCore.Tools;
+namespace Liunium.Tools;
 
 /// <summary>
 /// Environment variables Core sets on a TinadecTools child process.

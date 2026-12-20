@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 public sealed record WorkspaceSourceRoot(string Id, string Path);
 public sealed record WorkspaceFileGrant(string Id, string Path);

@@ -1,8 +1,8 @@
 using System.Text.Json;
-using TinadecCore.Contracts.Dtos;
-using TinadecCore.Runtime;
+using Liunium.Contracts.Dtos;
+using Liunium.Runtime;
 
-namespace TinadecCore.AspNetCore.Endpoints;
+namespace Liunium.AspNetCore.Endpoints;
 
 public static class ControlPlaneEndpoints
 {
@@ -135,7 +135,7 @@ public static class ControlPlaneEndpoints
         // decided and what each was shown. 404 when the approval was never delegated.
         // (Named approvalId, not id: the Gateway's approval routes already bind that segment by this name.)
         app.MapGet("/api/v1/approvals/{approvalId:guid}/gates", async (Guid approvalId, IServiceProvider services, CancellationToken ct) =>
-            services.GetService<TinadecCore.Abstractions.Ports.IApprovalGateLedger>() is { } ledger
+            services.GetService<Liunium.Abstractions.Ports.IApprovalGateLedger>() is { } ledger
                 && await ledger.GetAsync(approvalId, ct) is { } gates
                 ? Results.Ok(gates)
                 : Results.NotFound(new { code = "NOT_FOUND", message = "This approval has no delegated gates." }))

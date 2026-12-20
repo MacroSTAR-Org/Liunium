@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 /// <summary>
 /// Applies the active Tinadec database provider to an EF Core <see cref="DbContextOptionsBuilder"/>.

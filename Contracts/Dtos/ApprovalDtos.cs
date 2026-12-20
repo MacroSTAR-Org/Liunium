@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace TinadecCore.Contracts.Dtos;
+namespace Liunium.Contracts.Dtos;
 
 /// <summary>Read-only effective approval policy summary returned by the control plane.</summary>
 public sealed class ApprovalPolicySummaryDto

@@ -3,12 +3,12 @@ using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using TinadecCore.Abstractions;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.AgentGraph;
-using TinadecCore.Lifecycle;
+using Liunium.Abstractions;
+using Liunium.Abstractions.Ports;
+using Liunium.AgentGraph;
+using Liunium.Lifecycle;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 /// <summary>
 /// Governed ACP <c>session/request_permission</c> bridge (#36).
@@ -17,7 +17,7 @@ namespace TinadecCore.Runtime;
 /// canonically resolve strictly inside <see cref="AcpPermissionCheckRequest.WorkingDirectory"/> (blocking <c>..</c>
 /// traversal and <c>.git/</c> hook escapes) AND match <see cref="AcpPermissionCheckRequest.WriteScope"/> when declared.</item>
 /// <item>Bridges out-of-scope, destructive (<c>delete</c>), or shell/command (<c>execute</c>/<c>shell</c>) requests
-/// into TinadecCore's durable approval gate (<see cref="IToolApprovalCoordinator"/> + <see cref="IToolApprovalGate"/>)
+/// into Liunium's durable approval gate (<see cref="IToolApprovalCoordinator"/> + <see cref="IToolApprovalGate"/>)
 /// when bound to a live run, or fails closed immediately when no interactive approval gate exists.</item>
 /// </list>
 /// </summary>
@@ -51,7 +51,7 @@ public sealed class CoreAcpApprovalBridge : IAcpApprovalBridge
                 SelectedOptionKind: allowOption);
         }
 
-        // Attempt to bridge into TinadecCore's durable interactive approval gate if bound to a live run.
+        // Attempt to bridge into Liunium's durable interactive approval gate if bound to a live run.
         var interactiveDecision = await TryWaitOnCoreApprovalGateAsync(request, evaluation.Reason, allowOption, rejectOption, ct)
             .ConfigureAwait(false);
         if (interactiveDecision is not null)

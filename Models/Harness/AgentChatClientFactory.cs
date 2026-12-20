@@ -4,13 +4,13 @@ using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using OpenAI;
-using TinadecCore.Abstractions;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Models.Harness.Acp;
-using TinadecCore.Models.Harness.Headless;
-using TinadecCore.Models.Harness.Tui;
+using Liunium.Abstractions;
+using Liunium.Abstractions.Ports;
+using Liunium.Models.Harness.Acp;
+using Liunium.Models.Harness.Headless;
+using Liunium.Models.Harness.Tui;
 
-namespace TinadecCore.Models.Harness;
+namespace Liunium.Models.Harness;
 
 /// <summary>
 /// Protocol-aware chat client factory. Selects the wire protocol from

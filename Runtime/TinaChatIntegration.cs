@@ -1,12 +1,12 @@
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.AgentConfiguration;
-using TinadecCore.Contracts.Dtos;
-using TinadecCore.DmaEA;
-using TinadecCore.Memory;
-using TinadecCore.Tenancy;
+using Liunium.Abstractions.Ports;
+using Liunium.AgentConfiguration;
+using Liunium.Contracts.Dtos;
+using Liunium.DmaEA;
+using Liunium.Memory;
+using Liunium.Tenancy;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 internal sealed class TinaChatIdentityBoundary(
     IDbContextFactory<TenancyDbContext> tenants,

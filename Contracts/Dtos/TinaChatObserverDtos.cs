@@ -1,4 +1,4 @@
-namespace TinadecCore.Contracts.Dtos;
+namespace Liunium.Contracts.Dtos;
 
 public sealed record TinaChatObserverWorkspaceDto(Guid Id, string Name);
 public sealed record TinaChatObserverAccessDto(string Level, TinaChatObserverWorkspaceDto[] Workspaces);

@@ -4,10 +4,10 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Channels;
 using Microsoft.Extensions.AI;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Models.Harness.Acp;
+using Liunium.Abstractions.Ports;
+using Liunium.Models.Harness.Acp;
 
-namespace TinadecCore.Models.Harness.Headless;
+namespace Liunium.Models.Harness.Headless;
 
 /// <summary>
 /// How to start one headless turn of a harness process. <c>StdinPayload</c> is written to the child's

@@ -1,6 +1,6 @@
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.Governance;
+namespace Liunium.Governance;
 
 /// <summary>
 /// The auto-approve decision rule, shared by the permission-request path in

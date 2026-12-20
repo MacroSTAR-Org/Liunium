@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// The closed vocabularies shared by the human review queues (memory candidates,

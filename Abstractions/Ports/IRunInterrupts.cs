@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// The hard-insert signal (todo D2). The steering itself is durable — a context patch the endpoint

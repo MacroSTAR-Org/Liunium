@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <RootNamespace>Liunium.LoopGuard</RootNamespace>
+    <Description>Loop detection, iteration limits and budget checks for Tinadec Harness.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Liunium.Harness.Tests" />
+    <ProjectReference Include="..\Abstractions\Liunium.Abstractions.csproj" />
+    <ProjectReference Include="..\Strategies\Liunium.Strategies.fsproj" />
+  </ItemGroup>
+
+</Project>

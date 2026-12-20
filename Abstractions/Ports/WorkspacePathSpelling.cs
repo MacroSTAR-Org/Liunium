@@ -1,4 +1,4 @@
-﻿namespace TinadecCore.Abstractions.Ports;
+﻿namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// One directory can be addressed by two different strings, and code that compares them as text

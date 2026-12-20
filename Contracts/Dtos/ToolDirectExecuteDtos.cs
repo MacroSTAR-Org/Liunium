@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace TinadecCore.Contracts.Dtos;
+namespace Liunium.Contracts.Dtos;
 
 /// <summary>Northbound request for a user-triggered, run-less tool call.</summary>
 public sealed class ToolDirectExecuteRequestDto

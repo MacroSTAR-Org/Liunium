@@ -1,6 +1,6 @@
-using TinadecCore.Contracts.Dtos;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>Bounds of one topology read. The defaults fit a model's context; the UI may ask for more, never unbounded.</summary>
 public sealed record SessionTopologyQuery(

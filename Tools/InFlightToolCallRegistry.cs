@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.Tools;
+namespace Liunium.Tools;
 
 /// <summary>
 /// Process-local view of the provider calls this host currently holds. It answers

@@ -5,11 +5,11 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
-using TinadecCore.Persistence;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
+using Liunium.Persistence;
 
-namespace TinadecCore.Skills;
+namespace Liunium.Skills;
 
 /// <summary>Project files and immutable Core-owned packages exposed through one validated catalog.</summary>
 public sealed class ToolSkillResourceService(

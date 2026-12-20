@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
-using TinadecCore.Contracts.Dtos;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.Context;
+namespace Liunium.Context;
 
 /// <summary>
 /// Non-destructive, audit-commented TOML updater for <c>runtime.toml</c>.

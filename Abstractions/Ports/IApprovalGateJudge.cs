@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>
 /// Who may approve a governed action on the user's behalf (architecture §7.2, "权限下放"). The user

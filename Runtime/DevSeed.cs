@@ -3,12 +3,12 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.DmaEA;
-using TinadecCore.Models;
-using TinadecCore.Persistence;
+using Liunium.Abstractions.Ports;
+using Liunium.DmaEA;
+using Liunium.Models;
+using Liunium.Persistence;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 /// <summary>
 /// Development bootstrap: idempotently creates a <c>chat</c> model route with an
@@ -21,7 +21,7 @@ public static class DevSeed
 {
     public static async Task SeedIfMissingAsync(IServiceProvider services, CancellationToken ct)
     {
-        var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger("TinadecCore.Runtime.DevSeed");
+        var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger("Liunium.Runtime.DevSeed");
         var tenant = services.GetRequiredService<ITenantContextAccessor>().Current;
         var seededChatRoute = false;
         await using (var models = await services.GetRequiredService<IDbContextFactory<ModelControlDbContext>>().CreateDbContextAsync(ct))

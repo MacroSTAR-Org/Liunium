@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace TinadecCore.Tools;
+namespace Liunium.Tools;
 
 public sealed record WorkspaceDiagnosticItem(
     string FilePath,

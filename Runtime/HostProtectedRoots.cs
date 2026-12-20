@@ -1,6 +1,6 @@
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 /// <summary>Read at run admission so other registrations and host security never become project authority.</summary>
 public sealed class HostProtectedRoots(IStorageScopeRegistry registry, string currentStorageId) : IProtectedStorageRoots

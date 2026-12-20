@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>Editable configuration in one storage scope. The file bytes are authoritative.</summary>
 public interface IScopeConfigurationDocuments

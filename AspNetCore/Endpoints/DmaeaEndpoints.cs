@@ -3,16 +3,16 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.AgentConfiguration;
-using TinadecCore.Contracts.Dtos;
-using TinadecCore.DmaEA;
-using TinadecCore.Lifecycle;
-using TinadecCore.Memory;
-using TinadecCore.Runtime;
-using TinadecCore.Tools;
+using Liunium.Abstractions.Ports;
+using Liunium.AgentConfiguration;
+using Liunium.Contracts.Dtos;
+using Liunium.DmaEA;
+using Liunium.Lifecycle;
+using Liunium.Memory;
+using Liunium.Runtime;
+using Liunium.Tools;
 
-namespace TinadecCore.AspNetCore.Endpoints;
+namespace Liunium.AspNetCore.Endpoints;
 
 /// <summary>
 /// DmaEA runtime endpoints: full-duplex SSE invoke-stream, run control, run-scoped
@@ -1022,7 +1022,7 @@ public static class DmaeaEndpoints
         ["task.dispatched", .. TaskNodeEventTypes, "supervision.requested", "supervision.completed", "context.packed"];
 
     private static IReadOnlyList<object> BuildToolExecutionTimeline(
-        IReadOnlyList<TinadecCore.Contracts.Events.EventEnvelope> events,
+        IReadOnlyList<Liunium.Contracts.Events.EventEnvelope> events,
         string sessionId)
     {
         var relevant = events.Where(e => ToolTimelineEventTypes.Contains(e.EventType)).ToList();

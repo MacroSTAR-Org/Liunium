@@ -1,14 +1,14 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.AgentConfiguration;
-using TinadecCore.Contracts.Dtos;
-using TinadecCore.Contracts.Events;
-using TinadecCore.Lifecycle;
-using TinadecCore.Memory;
-using TinadecCore.Runtime;
+using Liunium.Abstractions.Ports;
+using Liunium.AgentConfiguration;
+using Liunium.Contracts.Dtos;
+using Liunium.Contracts.Events;
+using Liunium.Lifecycle;
+using Liunium.Memory;
+using Liunium.Runtime;
 
-namespace TinadecCore.AspNetCore.Endpoints;
+namespace Liunium.AspNetCore.Endpoints;
 
 public static class StorageEndpoints
 {
@@ -16,8 +16,8 @@ public static class StorageEndpoints
     {
         app.MapGet("/api/v1/projects", async (string? lifecycle_status, string? lifecycleStatus, HttpContext http, ProjectSessionStore store, CancellationToken ct) =>
         {
-            var selected = lifecycle_status ?? lifecycleStatus ?? TinadecCore.Memory.LifecycleStatuses.Active;
-            if (!TinadecCore.Memory.LifecycleStatuses.IsKnown(selected))
+            var selected = lifecycle_status ?? lifecycleStatus ?? Liunium.Memory.LifecycleStatuses.Active;
+            if (!Liunium.Memory.LifecycleStatuses.IsKnown(selected))
                 return Results.BadRequest(new { code = "INVALID_LIFECYCLE_STATUS", message = "lifecycle_status must be active, archived, or trashed." });
             if (http.RequestServices.GetService<IStorageScopeRegistry>() is { } registry
                 && (!http.Request.Headers.ContainsKey(StorageScopeHttpExtensions.StorageHeader) || http.Request.Headers[StorageScopeHttpExtensions.StorageHeader] == "user"))
@@ -54,7 +54,7 @@ public static class StorageEndpoints
                         // beats one that silently disappears. The row carries the same classification contract as
                         // an error response, so the client can offer the same recovery actions here and in a toast.
                         var failure = StorageScopeRowError.From(http, error);
-                        if (selected == TinadecCore.Memory.LifecycleStatuses.Active)
+                        if (selected == Liunium.Memory.LifecycleStatuses.Active)
                             projects.Add(UnavailableProject(scopes[index], failure));
                     }
                 }
@@ -111,7 +111,7 @@ public static class StorageEndpoints
         MapProjectLifecycleEndpoints(app, "trash", lifecycle => lifecycle.TrashProjectAsync);
         MapProjectLifecycleEndpoints(app, "restore", lifecycle => lifecycle.RestoreProjectAsync);
 
-        app.MapDelete("/api/v1/projects/{projectId}", async (string projectId, TinadecCore.Runtime.ProjectSessionLifecycleService lifecycle, CancellationToken ct) =>
+        app.MapDelete("/api/v1/projects/{projectId}", async (string projectId, Liunium.Runtime.ProjectSessionLifecycleService lifecycle, CancellationToken ct) =>
         {
             if (!Guid.TryParse(projectId, out var id)) return Results.BadRequest(new { code = "INVALID_PROJECT_ID" });
             try
@@ -121,15 +121,15 @@ public static class StorageEndpoints
             }
             catch (KeyNotFoundException) { return Results.NotFound(new { code = "PROJECT_NOT_FOUND" }); }
             catch (InvalidOperationException ex) { return Results.Conflict(new { code = "invalid_lifecycle_transition", message = ex.Message }); }
-            catch (TinadecCore.Runtime.ActiveRunConflictException ex) { return Results.Conflict(new { code = "active_run_conflict", message = ex.Message, run_id = ex.RunId }); }
+            catch (Liunium.Runtime.ActiveRunConflictException ex) { return Results.Conflict(new { code = "active_run_conflict", message = ex.Message, run_id = ex.RunId }); }
         });
 
         app.MapGet("/api/v1/sessions", async (string? projectId, string? project_id, string? lifecycle_status, string? lifecycleStatus, HttpContext http, ProjectSessionStore store, IDbContextFactory<AgentConfigurationDbContext> cfgFactory, GlobalAgentConfiguration globalConfig, CancellationToken ct) =>
         {
             var selected = projectId ?? project_id;
             if (selected is not null && !Guid.TryParse(selected, out var parsed)) return Results.BadRequest(new { code = "INVALID_PROJECT_ID" });
-            var status = lifecycle_status ?? lifecycleStatus ?? TinadecCore.Memory.LifecycleStatuses.Active;
-            if (!TinadecCore.Memory.LifecycleStatuses.IsKnown(status))
+            var status = lifecycle_status ?? lifecycleStatus ?? Liunium.Memory.LifecycleStatuses.Active;
+            if (!Liunium.Memory.LifecycleStatuses.IsKnown(status))
                 return Results.BadRequest(new { code = "INVALID_LIFECYCLE_STATUS", message = "lifecycle_status must be active, archived, or trashed." });
             if (http.RequestServices.GetService<IStorageScopeRegistry>() is { } registry && !http.Request.Headers.ContainsKey(StorageScopeHttpExtensions.StorageHeader))
             {
@@ -207,11 +207,11 @@ public static class StorageEndpoints
                     // against the resolution tiers, otherwise the designated node.
                     var definitions = await cfg.AgentDefinitions.AsNoTracking()
                         .Where(x => x.TenantId == tenant.Current.TenantId && x.WorkspaceId == tenant.Current.WorkspaceId)
-                        .Select(x => new TinadecCore.Runtime.ConversationIdentityResolver.DefinitionInput(x.Id, x.Slug, x.Layer, x.CapabilitiesJson))
+                        .Select(x => new Liunium.Runtime.ConversationIdentityResolver.DefinitionInput(x.Id, x.Slug, x.Layer, x.CapabilitiesJson))
                         .ToListAsync(ct).ConfigureAwait(false);
                     var identity = request.ConversationNodeKey is { } requestedKey
-                        ? TinadecCore.Runtime.ConversationIdentityResolver.ResolveRequested(requestedKey, modeVersion.SnapshotJson, definitions)
-                        : TinadecCore.Runtime.ConversationIdentityResolver.Resolve(modeVersion.SnapshotJson, definitions);
+                        ? Liunium.Runtime.ConversationIdentityResolver.ResolveRequested(requestedKey, modeVersion.SnapshotJson, definitions)
+                        : Liunium.Runtime.ConversationIdentityResolver.Resolve(modeVersion.SnapshotJson, definitions);
                     if (identity is null)
                     {
                         return request.ConversationNodeKey is null
@@ -296,7 +296,7 @@ public static class StorageEndpoints
             && app.ServiceProvider.GetRequiredService<IServiceProviderIsService>().IsService(typeof(ISessionScopeTransferService)))
         {
         app.MapPost("/api/v1/sessions/{sessionId}/migrate", async (string sessionId, MigrateSessionRequest request,
-            TinadecCore.Runtime.IStorageScopeRegistry scopes, TinadecCore.Runtime.ISessionScopeTransferService transfers,
+            Liunium.Runtime.IStorageScopeRegistry scopes, Liunium.Runtime.ISessionScopeTransferService transfers,
             IScopeStorageLocations locations, CancellationToken ct) =>
         {
             if (!Guid.TryParse(sessionId, out var id)) return Results.BadRequest(new { code = "INVALID_SESSION_ID" });
@@ -308,19 +308,19 @@ public static class StorageEndpoints
                     targetStorage = scopes.List().FirstOrDefault(scope => scope.ProjectId == projectId)?.StorageId
                         ?? throw new KeyNotFoundException("The target project storage is not registered.");
                 if (string.IsNullOrWhiteSpace(targetStorage) && !string.IsNullOrWhiteSpace(request.ProjectPath))
-                    targetStorage = (await scopes.OpenAsync(new TinadecCore.Runtime.OpenStorageScopeRequest(request.ProjectPath, request.ProjectName), ct).ConfigureAwait(false)).StorageId;
+                    targetStorage = (await scopes.OpenAsync(new Liunium.Runtime.OpenStorageScopeRequest(request.ProjectPath, request.ProjectName), ct).ConfigureAwait(false)).StorageId;
                 if (string.IsNullOrWhiteSpace(targetStorage))
                     return Results.BadRequest(new { code = "INVALID_MIGRATION_REQUEST", message = "target_storage_id, target_project_id, or project_path is required." });
                 var receipt = await transfers.RequestAsync(id, targetStorage, ct).ConfigureAwait(false);
                 return Results.Accepted("/api/v1/session-transfers/" + receipt.TransferId, ToTransferReceipt(receipt));
             }
-            catch (TinadecCore.DmaEA.RunAdmissionException ex) { return Results.Conflict(new { code = ex.Code, message = ex.Message }); }
+            catch (Liunium.DmaEA.RunAdmissionException ex) { return Results.Conflict(new { code = ex.Code, message = ex.Message }); }
             catch (KeyNotFoundException) { return Results.NotFound(new { code = "RESOURCE_NOT_FOUND" }); }
             catch (ArgumentException ex) { return Results.BadRequest(new { code = "INVALID_REQUEST", message = ex.Message }); }
             catch (InvalidOperationException ex) { return Results.Conflict(new { code = "CONFLICT", message = ex.Message }); }
         });
 
-        app.MapGet("/api/v1/session-transfers/{transferId}", (Guid transferId, TinadecCore.Runtime.ISessionScopeTransferService transfers) =>
+        app.MapGet("/api/v1/session-transfers/{transferId}", (Guid transferId, Liunium.Runtime.ISessionScopeTransferService transfers) =>
         {
             try { return Results.Ok(ToTransferReceipt(transfers.Get(transferId))); }
             catch (KeyNotFoundException) { return Results.NotFound(new { code = "transfer_not_found" }); }
@@ -331,7 +331,7 @@ public static class StorageEndpoints
         MapSessionLifecycleEndpoints(app, "trash", lifecycle => lifecycle.TrashSessionAsync);
         MapSessionLifecycleEndpoints(app, "restore", lifecycle => lifecycle.RestoreSessionAsync);
 
-        app.MapDelete("/api/v1/sessions/{sessionId}", async (string sessionId, TinadecCore.Runtime.ProjectSessionLifecycleService lifecycle, CancellationToken ct) =>
+        app.MapDelete("/api/v1/sessions/{sessionId}", async (string sessionId, Liunium.Runtime.ProjectSessionLifecycleService lifecycle, CancellationToken ct) =>
         {
             if (!Guid.TryParse(sessionId, out var id)) return Results.BadRequest(new { code = "INVALID_SESSION_ID" });
             try
@@ -341,7 +341,7 @@ public static class StorageEndpoints
             }
             catch (KeyNotFoundException) { return Results.NotFound(new { code = "SESSION_NOT_FOUND" }); }
             catch (InvalidOperationException ex) { return Results.Conflict(new { code = "invalid_lifecycle_transition", message = ex.Message }); }
-            catch (TinadecCore.Runtime.ActiveRunConflictException ex) { return Results.Conflict(new { code = "active_run_conflict", message = ex.Message, run_id = ex.RunId }); }
+            catch (Liunium.Runtime.ActiveRunConflictException ex) { return Results.Conflict(new { code = "active_run_conflict", message = ex.Message, run_id = ex.RunId }); }
         });
 
         app.MapGet("/api/v1/sessions/{sessionId}/messages", async (string sessionId, ProjectSessionStore store, IMessageAttachmentStore attachments, CancellationToken ct) =>
@@ -375,7 +375,7 @@ public static class StorageEndpoints
         // corrected turn can be sent in its place. Rows stay durable — a run's trigger
         // message, its checkpoint and the context snapshots all reference message ids —
         // they simply stop being history, for the message list and the model alike.
-        app.MapPost("/api/v1/sessions/{sessionId}/messages/{messageId}/revert", async (string sessionId, string messageId, TinadecCore.Runtime.ProjectSessionLifecycleService lifecycle, CancellationToken ct) =>
+        app.MapPost("/api/v1/sessions/{sessionId}/messages/{messageId}/revert", async (string sessionId, string messageId, Liunium.Runtime.ProjectSessionLifecycleService lifecycle, CancellationToken ct) =>
         {
             if (!Guid.TryParse(sessionId, out var session)) return Results.BadRequest(new { code = "INVALID_SESSION_ID" });
             if (!Guid.TryParse(messageId, out var message)) return Results.BadRequest(new { code = "INVALID_MESSAGE_ID" });
@@ -391,7 +391,7 @@ public static class StorageEndpoints
                 });
             }
             catch (KeyNotFoundException ex) { return Results.NotFound(new { code = "revert_target_not_found", message = ex.Message }); }
-            catch (TinadecCore.Runtime.ActiveRunConflictException ex) { return Results.Conflict(new { code = "active_run_conflict", message = ex.Message, run_id = ex.RunId }); }
+            catch (Liunium.Runtime.ActiveRunConflictException ex) { return Results.Conflict(new { code = "active_run_conflict", message = ex.Message, run_id = ex.RunId }); }
         });
 
         app.MapGet("/api/v1/sessions/{sessionId}/runs", async (string sessionId, StorageLifecycleService lifecycle, CancellationToken ct) =>
@@ -502,9 +502,9 @@ public static class StorageEndpoints
     private static void MapProjectLifecycleEndpoints(
         IEndpointRouteBuilder app,
         string action,
-        Func<TinadecCore.Runtime.ProjectSessionLifecycleService, Func<Guid, CancellationToken, Task<TinadecCore.Memory.ProjectRecord>>> selector)
+        Func<Liunium.Runtime.ProjectSessionLifecycleService, Func<Guid, CancellationToken, Task<Liunium.Memory.ProjectRecord>>> selector)
     {
-        app.MapPost($"/api/v1/projects/{{projectId}}/{action}", async (string projectId, TinadecCore.Runtime.ProjectSessionLifecycleService lifecycle, CancellationToken ct) =>
+        app.MapPost($"/api/v1/projects/{{projectId}}/{action}", async (string projectId, Liunium.Runtime.ProjectSessionLifecycleService lifecycle, CancellationToken ct) =>
         {
             if (!Guid.TryParse(projectId, out var id)) return Results.BadRequest(new { code = "INVALID_PROJECT_ID" });
             try
@@ -514,16 +514,16 @@ public static class StorageEndpoints
             }
             catch (KeyNotFoundException) { return Results.NotFound(new { code = "PROJECT_NOT_FOUND" }); }
             catch (InvalidOperationException ex) { return Results.Conflict(new { code = "invalid_lifecycle_transition", message = ex.Message }); }
-            catch (TinadecCore.Runtime.ActiveRunConflictException ex) { return Results.Conflict(new { code = "active_run_conflict", message = ex.Message, run_id = ex.RunId }); }
+            catch (Liunium.Runtime.ActiveRunConflictException ex) { return Results.Conflict(new { code = "active_run_conflict", message = ex.Message, run_id = ex.RunId }); }
         });
     }
 
     private static void MapSessionLifecycleEndpoints(
         IEndpointRouteBuilder app,
         string action,
-        Func<TinadecCore.Runtime.ProjectSessionLifecycleService, Func<Guid, CancellationToken, Task<TinadecCore.Memory.SessionRecord>>> selector)
+        Func<Liunium.Runtime.ProjectSessionLifecycleService, Func<Guid, CancellationToken, Task<Liunium.Memory.SessionRecord>>> selector)
     {
-        app.MapPost($"/api/v1/sessions/{{sessionId}}/{action}", async (string sessionId, TinadecCore.Runtime.ProjectSessionLifecycleService lifecycle, CancellationToken ct) =>
+        app.MapPost($"/api/v1/sessions/{{sessionId}}/{action}", async (string sessionId, Liunium.Runtime.ProjectSessionLifecycleService lifecycle, CancellationToken ct) =>
         {
             if (!Guid.TryParse(sessionId, out var id)) return Results.BadRequest(new { code = "INVALID_SESSION_ID" });
             try
@@ -533,7 +533,7 @@ public static class StorageEndpoints
             }
             catch (KeyNotFoundException) { return Results.NotFound(new { code = "SESSION_NOT_FOUND" }); }
             catch (InvalidOperationException ex) { return Results.Conflict(new { code = "invalid_lifecycle_transition", message = ex.Message }); }
-            catch (TinadecCore.Runtime.ActiveRunConflictException ex) { return Results.Conflict(new { code = "active_run_conflict", message = ex.Message, run_id = ex.RunId }); }
+            catch (Liunium.Runtime.ActiveRunConflictException ex) { return Results.Conflict(new { code = "active_run_conflict", message = ex.Message, run_id = ex.RunId }); }
         });
     }
 
@@ -700,7 +700,7 @@ public static class StorageEndpoints
             && x.TenantId == tenantId && x.WorkspaceId == workspaceId && x.Status == "published", ct).ConfigureAwait(false);
     }
 
-    private static object ToTransferReceipt(TinadecCore.Runtime.SessionScopeTransferReceipt receipt) => new
+    private static object ToTransferReceipt(Liunium.Runtime.SessionScopeTransferReceipt receipt) => new
     {
         transfer_id = receipt.TransferId, session_id = receipt.SessionId, source_storage_id = receipt.SourceStorageId,
         storage_id = receipt.TargetStorageId, project_id = receipt.ProjectId, status = receipt.Status,

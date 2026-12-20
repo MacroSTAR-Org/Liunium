@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Persistence;
+using Liunium.Abstractions.Ports;
+using Liunium.Persistence;
 
-namespace TinadecCore.Memory;
+namespace Liunium.Memory;
 
 /// <summary>
 /// Relational <see cref="IMessageAttachmentStore"/>. Rows carry references and integrity

@@ -1,8 +1,8 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.AgentConfiguration;
+namespace Liunium.AgentConfiguration;
 
 internal sealed class AgentVersionSnapshotReader : IAgentVersionSnapshotReader
 {

@@ -1,4 +1,4 @@
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 /// <summary>
 /// Shared database options. Provider-agnostic configuration for modules using EF Core LINQ.
@@ -58,7 +58,7 @@ public sealed class SqliteOptions
 public sealed class PostgreSqlOptions
 {
     /// <summary>Named connection string key under ConnectionStrings.</summary>
-    public string ConnectionStringName { get; set; } = "TinadecCore";
+    public string ConnectionStringName { get; set; } = "Liunium";
     /// <summary>Host-minted namespace of a mounted scope. Never taken from an ordinary business request.</summary>
     public string? Schema { get; set; }
 }

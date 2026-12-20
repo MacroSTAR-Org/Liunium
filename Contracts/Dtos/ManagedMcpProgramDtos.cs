@@ -1,4 +1,4 @@
-namespace TinadecCore.Contracts.Dtos;
+namespace Liunium.Contracts.Dtos;
 
 public sealed record ManagedMcpProgramPreviewDto(
     Guid ResourceId, Guid? ProjectId, string Action, long ExpectedRevision,

@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
-using TinadecCore.AgentConfiguration;
+using Liunium.AgentConfiguration;
 
-namespace TinadecCore.Storage.Migrations.Sqlite;
+namespace Liunium.Storage.Migrations.Sqlite;
 
 /// <summary>
 /// 智能体运行时绑定（配置体验改造 A）：模型来源与工具范围的"用户覆盖记录"，

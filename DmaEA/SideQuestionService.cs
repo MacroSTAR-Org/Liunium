@@ -1,8 +1,8 @@
 using System.Text.Json;
-using TinadecCore.Abstractions;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 /// <param name="ClientMessageId">Idempotency key for a retried ask; absent means every call is its own question.</param>
 public sealed record SideQuestionRequest(Guid ParentRunId, string Question, string? ClientMessageId = null);

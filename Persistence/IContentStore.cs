@@ -1,4 +1,4 @@
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 /// <summary>Immutable large-content store. Database rows retain only opaque references and integrity metadata.</summary>
 public interface IContentStore

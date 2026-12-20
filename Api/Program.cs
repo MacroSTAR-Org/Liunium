@@ -1,9 +1,9 @@
 using Microsoft.Extensions.Options;
-using TinadecCore.AspNetCore;
-using TinadecCore.AspNetCore.Endpoints;
-using TinadecCore.Persistence;
-using TinadecCore.Runtime;
-using TinadecCore.Abstractions.Ports;
+using Liunium.AspNetCore;
+using Liunium.AspNetCore.Endpoints;
+using Liunium.Persistence;
+using Liunium.Runtime;
+using Liunium.Abstractions.Ports;
 
 var builder = WebApplication.CreateBuilder(args);
 var scopesEnabled = builder.Configuration.GetValue<bool?>("TinadecStorage:Enabled") ?? !builder.Environment.IsEnvironment("Testing");
@@ -30,7 +30,7 @@ if (OperatingSystem.IsWindows() && builder.Configuration.GetValue<bool>("Logging
 // Shared database abstraction (SQLite default; PostgreSQL optional) before business modules.
 builder.Services.AddTinadecPersistence(builder.Configuration, builder.Environment.ContentRootPath);
 
-// Register all TinadecCore modules, then the mountable HTTP layer.
+// Register all Liunium modules, then the mountable HTTP layer.
 if (scopesEnabled) builder.Services.AddHostedService<StorageHostShutdownService>();
 builder.Services.AddTinadecCore();
 builder.Services.AddTinadecCoreHttp();
@@ -58,7 +58,7 @@ app.UseWebSockets(new WebSocketOptions
 if (scopesEnabled) app.UseTinadecStorageScopes();
 
 // Core-internal OpenAPI is the source of truth; Gateway generates its own external OpenAPI.
-app.MapOpenApi("/openapi/core.json").WithSummary("TinadecCore internal OpenAPI");
+app.MapOpenApi("/openapi/core.json").WithSummary("Liunium internal OpenAPI");
 
 // SQLite migrates at local startup. PostgreSQL only does so when explicitly configured.
 using (var scope = app.Services.CreateScope())
@@ -68,7 +68,7 @@ using (var scope = app.Services.CreateScope())
     if (storageOptions.Enabled && connection.IsConfigured)
     {
         await scope.ServiceProvider.GetRequiredService<IStorageMigrationRunner>().RunAsync();
-        await scope.ServiceProvider.GetRequiredService<TinadecCore.Lifecycle.StorageLifecycleService>().ReconcileAsync();
+        await scope.ServiceProvider.GetRequiredService<Liunium.Lifecycle.StorageLifecycleService>().ReconcileAsync();
         if (scopesEnabled) await scope.ServiceProvider.GetRequiredService<ProjectSessionLifecycleService>().RecoverPendingPurgesAsync();
     }
 }
@@ -77,12 +77,12 @@ using (var scope = app.Services.CreateScope())
 using (var seedScope = app.Services.CreateScope())
 {
     if (!scopesEnabled || initialConfiguration)
-        await TinadecCore.Runtime.DevSeed.SeedIfMissingAsync(seedScope.ServiceProvider, CancellationToken.None);
+        await Liunium.Runtime.DevSeed.SeedIfMissingAsync(seedScope.ServiceProvider, CancellationToken.None);
     if (scopesEnabled)
         await seedScope.ServiceProvider.GetRequiredService<IConfigurationProjectionCoordinator>().ReconcileAsync();
 }
 
-// Complete /api/v1 route surface lives in the packable TinadecCore.AspNetCore layer.
+// Complete /api/v1 route surface lives in the packable Liunium.AspNetCore layer.
 app.MapTinadecCore();
 
 app.Run();

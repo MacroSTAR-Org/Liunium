@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace TinadecCore.Tenancy;
+namespace Liunium.Tenancy;
 
 public sealed class TenancyDbContext : DbContext
 {

@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 /// <summary>
 /// The one draft of a run's user-visible answer.

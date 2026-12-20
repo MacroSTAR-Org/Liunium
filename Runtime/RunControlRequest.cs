@@ -1,4 +1,4 @@
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 /// <summary>Body contract for run control endpoints (cancel/pause/resume).</summary>
 public sealed class RunControlRequest

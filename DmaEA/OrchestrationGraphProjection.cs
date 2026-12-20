@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 /// <summary>
 /// Declared-graph projection (additive-only) for the orchestration endpoints:

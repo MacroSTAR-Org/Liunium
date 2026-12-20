@@ -6,17 +6,17 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.AgentConfiguration;
-using TinadecCore.DmaEA;
-using TinadecCore.Lifecycle;
-using TinadecCore.Memory;
-using TinadecCore.Persistence;
-using TinadecCore.TinaChat;
+using Liunium.Abstractions.Ports;
+using Liunium.AgentConfiguration;
+using Liunium.DmaEA;
+using Liunium.Lifecycle;
+using Liunium.Memory;
+using Liunium.Persistence;
+using Liunium.TinaChat;
 using Tomlyn;
 using Tomlyn.Model;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 public sealed record SessionScopeTransferReceipt(Guid TransferId, Guid SessionId, string SourceStorageId,
     string TargetStorageId, Guid ProjectId, string Status, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, string? Error = null);
@@ -460,7 +460,7 @@ public sealed class SessionScopeTransferService : ISessionScopeTransferService, 
         {
             var context = Type.GetType((string)row["context_type"], throwOnError: true)!;
             var entity = Type.GetType((string)row["entity_type"], throwOnError: true)!;
-            if (!typeof(DbContext).IsAssignableFrom(context) || entity.Assembly.GetName().Name?.StartsWith("TinadecCore.", StringComparison.Ordinal) != true)
+            if (!typeof(DbContext).IsAssignableFrom(context) || entity.Assembly.GetName().Name?.StartsWith("Liunium.", StringComparison.Ordinal) != true)
                 throw new InvalidDataException("A transfer graph contains an unexpected record type.");
             var listType = typeof(List<>).MakeGenericType(entity);
             var rows = ((System.Collections.IEnumerable)JsonSerializer.Deserialize((string)row["rows"], listType, Json)!).Cast<object>().ToList();

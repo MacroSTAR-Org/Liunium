@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.Tools;
+namespace Liunium.Tools;
 
 /// <summary>
 /// In-memory approval gate. A dispatcher parks on <see cref="WaitAsync"/> while the

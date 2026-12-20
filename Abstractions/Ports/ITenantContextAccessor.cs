@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>Resolved actor and isolation boundary for a Core request.</summary>
 public interface ITenantContextAccessor

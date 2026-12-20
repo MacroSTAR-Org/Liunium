@@ -1,10 +1,10 @@
 using Microsoft.EntityFrameworkCore;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Lifecycle;
-using TinadecCore.Memory;
-using TinadecCore.Persistence;
+using Liunium.Abstractions.Ports;
+using Liunium.Lifecycle;
+using Liunium.Memory;
+using Liunium.Persistence;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 /// <summary>Raised when archive/trash/purge is attempted while a session still has a non-terminal run.</summary>
 public sealed class ActiveRunConflictException : Exception

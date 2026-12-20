@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>Sanitized snapshot of a recorded 5xx failure for agent diagnostics.</summary>
 public sealed record ServerFailureSnapshotDto(

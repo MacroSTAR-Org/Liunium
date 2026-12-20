@@ -1,4 +1,4 @@
-namespace TinadecCore.Contracts.Dtos;
+namespace Liunium.Contracts.Dtos;
 
 /// <summary>A standing approval a person gave (todo E7). </summary>
 public sealed record ApprovalRuleDto(

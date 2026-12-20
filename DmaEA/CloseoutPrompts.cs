@@ -1,4 +1,4 @@
-namespace TinadecCore.DmaEA;
+namespace Liunium.DmaEA;
 
 /// <summary>
 /// Deterministic close-out prompt. It is injected on the single text-only model

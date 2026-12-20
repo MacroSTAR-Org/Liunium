@@ -1,9 +1,9 @@
 using System.Security.Cryptography;
 using System.Text;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Contracts.Dtos;
+using Liunium.Abstractions.Ports;
+using Liunium.Contracts.Dtos;
 
-namespace TinadecCore.Context;
+namespace Liunium.Context;
 
 /// <summary>
 /// Implements the 3-tier context management strategy (<c>direct</c>, <c>managed</c>,

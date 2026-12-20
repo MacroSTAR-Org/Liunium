@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
-using TinadecCore.Lifecycle;
-using TinadecCore.Memory;
+using Liunium.Lifecycle;
+using Liunium.Memory;
 
-namespace TinadecCore.Storage.Migrations.Sqlite;
+namespace Liunium.Storage.Migrations.Sqlite;
 
 [DbContext(typeof(MemoryDbContext))]
 [Migration("202607160001_MemoryInitial")]

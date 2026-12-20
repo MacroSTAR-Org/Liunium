@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace TinadecCore.Governance;
+namespace Liunium.Governance;
 
 public sealed class GovernanceDbContext : DbContext
 {

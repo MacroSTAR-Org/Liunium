@@ -1,7 +1,7 @@
 using System.Text.Json;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.AgentConfiguration;
+namespace Liunium.AgentConfiguration;
 
 /// <summary>
 /// Gate 2 of the DmaEA checker (mode publish) — the binding-envelope rules that

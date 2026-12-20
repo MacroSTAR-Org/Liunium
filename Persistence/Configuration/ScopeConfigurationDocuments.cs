@@ -1,12 +1,12 @@
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 using Tomlyn;
 using Tomlyn.Model;
 using Tomlyn.Parsing;
 
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 public sealed class ScopeConfigurationDocuments(
     IScopeStorageLocations locations,

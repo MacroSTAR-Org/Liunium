@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
-using TinadecCore.AgentConfiguration;
+using Liunium.AgentConfiguration;
 
-namespace TinadecCore.Storage.Migrations.Sqlite;
+namespace Liunium.Storage.Migrations.Sqlite;
 
 [DbContext(typeof(AgentConfigurationDbContext))]
 [Migration("202610190001_CorrectionModePolicy")]

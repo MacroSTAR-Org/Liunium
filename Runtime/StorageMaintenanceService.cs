@@ -6,12 +6,12 @@ using System.Text.RegularExpressions;
 using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Abstractions;
-using TinadecCore.Lifecycle;
-using TinadecCore.Persistence;
+using Liunium.Abstractions.Ports;
+using Liunium.Abstractions;
+using Liunium.Lifecycle;
+using Liunium.Persistence;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 public sealed record StorageCategoryStatistics(string Category, string Path, long SizeBytes, long FileCount, bool Clearable,
     // True when the walk hit its budget: the numbers are a floor, not a total.

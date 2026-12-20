@@ -1,7 +1,7 @@
 using System.Text.Json;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.DmaEA.Orchestration;
+namespace Liunium.DmaEA.Orchestration;
 
 /// <summary>
 /// Fail-closed validation of meeting-authored orchestration directives. Every

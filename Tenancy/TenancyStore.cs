@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using TinadecCore.Persistence;
+using Liunium.Persistence;
 
-namespace TinadecCore.Tenancy;
+namespace Liunium.Tenancy;
 
 public sealed class TenancyStore : IStorageMigrationParticipant
 {

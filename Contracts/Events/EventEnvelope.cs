@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace TinadecCore.Contracts.Events;
+namespace Liunium.Contracts.Events;
 
 /// <summary>
 /// Versioned event envelope. Uses snake_case at the API boundary.

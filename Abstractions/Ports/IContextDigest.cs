@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <param name="Text">The compact view to put in front of the model.</param>
 /// <param name="EvidenceId">The archive entry holding the folded originals; null when an existing digest was reused.</param>

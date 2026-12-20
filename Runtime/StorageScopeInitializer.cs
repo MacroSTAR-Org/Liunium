@@ -1,13 +1,13 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.DmaEA;
-using TinadecCore.Persistence;
+using Liunium.Abstractions.Ports;
+using Liunium.DmaEA;
+using Liunium.Persistence;
 using Tomlyn;
 using Tomlyn.Model;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 /// <summary>Publishes a complete owned layout with the manifest as its commit marker.</summary>
 public sealed class StorageScopeInitializer
@@ -117,7 +117,7 @@ public sealed class StorageScopeInitializer
             }
             foreach (var category in new[] { "skills", "packages" })
                 await CopyOwnedTreeAsync(Path.Combine(defaults.Root, category), Path.Combine(staging, category), ct).ConfigureAwait(false);
-            var resourceDiagnostics = await TinadecCore.Tools.ManagedMcpProgramService.InitializeCopiedResourcesAsync(defaults.Root, scope.Root, staging, ct).ConfigureAwait(false);
+            var resourceDiagnostics = await Liunium.Tools.ManagedMcpProgramService.InitializeCopiedResourcesAsync(defaults.Root, scope.Root, staging, ct).ConfigureAwait(false);
             if (resourceDiagnostics.Count > 0)
                 await File.WriteAllLinesAsync(Path.Combine(staged.State, "resource-initialization-diagnostics.txt"), resourceDiagnostics, ct).ConfigureAwait(false);
             EnsureRuntime(staged);

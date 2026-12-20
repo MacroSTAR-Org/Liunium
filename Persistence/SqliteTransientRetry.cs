@@ -1,6 +1,6 @@
 using Microsoft.Data.Sqlite;
 
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 /// <summary>
 /// Bounded retry for pure read projections on SQLite.

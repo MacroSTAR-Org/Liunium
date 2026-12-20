@@ -1,8 +1,8 @@
 using System.Globalization;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 using Tomlyn.Model;
 
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 /// <summary>New admissions may only depend on identities present in the editing source.</summary>
 internal static class ConfigurationLiveSourceValidation

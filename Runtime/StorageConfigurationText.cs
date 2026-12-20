@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Tomlyn;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 internal static class StorageConfigurationText
 {

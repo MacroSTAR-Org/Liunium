@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>Immutable locations belonging to one mounted storage scope. Resolving a location never creates it.</summary>
 public interface IScopeStorageLocations

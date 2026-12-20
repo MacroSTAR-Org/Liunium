@@ -1,10 +1,10 @@
 using System.Diagnostics;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.DmaEA;
+using Liunium.Abstractions.Ports;
+using Liunium.DmaEA;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 /// <summary>
 /// Server-side model connectivity probe (plan §5.3 item 2). Resolves the configured

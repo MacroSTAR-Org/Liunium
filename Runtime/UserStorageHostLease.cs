@@ -1,7 +1,7 @@
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Persistence;
+using Liunium.Abstractions.Ports;
+using Liunium.Persistence;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 /// <summary>A host owns one user scope, so a second host cannot recover its live runs as orphans.</summary>
 public sealed class UserStorageHostLease : IDisposable

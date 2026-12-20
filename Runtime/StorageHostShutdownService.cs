@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Hosting;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 /// <summary>Register before the workers so graceful shutdown releases mounts and the host lock last.</summary>
 public sealed class StorageHostShutdownService(IStorageScopeRegistry registry, UserStorageHostLease hostLease) : IHostedService

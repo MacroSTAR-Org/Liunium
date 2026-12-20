@@ -4,15 +4,15 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using TinadecCore.Abstractions;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.AgentGraph;
-using TinadecCore.Contracts.Dtos;
-using TinadecCore.DmaEA;
-using TinadecCore.Governance;
-using TinadecCore.Lifecycle;
+using Liunium.Abstractions;
+using Liunium.Abstractions.Ports;
+using Liunium.AgentGraph;
+using Liunium.Contracts.Dtos;
+using Liunium.DmaEA;
+using Liunium.Governance;
+using Liunium.Lifecycle;
 
-namespace TinadecCore.Runtime;
+namespace Liunium.Runtime;
 
 public sealed class ApprovalGateOptions
 {

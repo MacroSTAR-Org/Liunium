@@ -1,4 +1,4 @@
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 internal sealed class DatabaseConnectionInfo : IDatabaseConnectionInfo
 {

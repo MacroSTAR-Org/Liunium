@@ -1,9 +1,9 @@
 using System.Security.Cryptography;
 using System.Text;
-using TinadecCore.Abstractions.Ports;
-using TinadecCore.Persistence;
+using Liunium.Abstractions.Ports;
+using Liunium.Persistence;
 
-namespace TinadecCore.Skills;
+namespace Liunium.Skills;
 
 /// <summary>Retains the project package bytes a run admitted, while management keeps live project paths.</summary>
 internal static class ProjectSkillPackageCapture

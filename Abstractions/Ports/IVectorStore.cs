@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>Core-owned semantic indexing and retrieval capability.</summary>
 public interface IVectorStore

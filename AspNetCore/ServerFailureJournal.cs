@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.AspNetCore;
+namespace Liunium.AspNetCore;
 
 /// <summary>
 /// One 5xx the exception handler turned into a RFC 9457 body. The response is deliberately not the

@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace TinadecCore.Contracts.Dtos;
+namespace Liunium.Contracts.Dtos;
 
 /// <summary>Wire request Core sends to a TinadecTools child process (line-delimited JSON).</summary>
 public sealed class ToolWireRequestDto

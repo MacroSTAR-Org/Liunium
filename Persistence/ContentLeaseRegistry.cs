@@ -1,6 +1,6 @@
-using TinadecCore.Abstractions.Ports;
+using Liunium.Abstractions.Ports;
 
-namespace TinadecCore.Persistence;
+namespace Liunium.Persistence;
 
 public sealed class ContentLeaseRegistry : IContentLeaseRegistry
 {

@@ -1,4 +1,4 @@
-namespace TinadecCore.Abstractions.Ports;
+namespace Liunium.Abstractions.Ports;
 
 /// <summary>Minimal cross-module lookup used to validate lifecycle ownership boundaries.</summary>
 public interface ISessionLocator
