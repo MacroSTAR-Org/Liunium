@@ -57,10 +57,7 @@ public sealed class GovernanceTopicSink : IGovernanceTopicSink
     public async Task RaiseAsync(GovernanceTopicSignal signal, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(signal);
-        if (!LiveExplainer.ObserverRunScope.IsCurrentObserverRun)
-        {
-            try { SignalObserved?.Invoke(signal); } catch { /* observer sidecar never faults caller */ }
-        }
+        try { SignalObserved?.Invoke(signal); } catch { /* observer sidecar never faults caller */ }
         try
         {
             if (!GovernanceTopics.IsKnown(signal.Topic)) return;

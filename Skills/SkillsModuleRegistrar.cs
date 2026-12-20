@@ -21,9 +21,6 @@ public sealed class SkillsModuleRegistrar : IModuleRegistrar
         builder.Services.AddSingleton<IToolSkillResourceService>(sp => sp.GetRequiredService<ToolSkillResourceService>());
         builder.Services.AddSingleton<IToolSkillCatalog>(sp => sp.GetRequiredService<ToolSkillResourceService>());
         builder.Services.AddSingleton<ISkillProvider, SkillProvider>();
-        builder.Services.AddSingleton<IExternalCliDiscoveryService, ExternalCliDiscoveryService>();
-        builder.Services.AddSingleton<IMarketCatalogService, MarketCatalogService>();
-        builder.Services.AddSingleton<IMarketInstallService, MarketInstallService>();
         builder.RegisterModule(new ModuleDescriptor
         {
             ModuleId = ModuleId,
@@ -32,7 +29,7 @@ public sealed class SkillsModuleRegistrar : IModuleRegistrar
             // "extension_installations" claimed the workspace_extensions tables, which still have no
             // writer and whose /extensions/* surface still answers 501. What exists now is narrower
             // and named for itself: a market entry becomes one approved config write.
-            Capabilities = ["file_skills", "class_skills", "inline_skills", "skill_md", "sep_2640", "market_installs", "mcp_acp_integrations", "market_catalog"],
+            Capabilities = ["file_skills", "class_skills", "inline_skills", "skill_md", "sep_2640"],
             Language = "C#",
             HarnessPrimitives = ["skills"],
             RegistrationStatus = ModuleRegistrationStatus.NotConfigured

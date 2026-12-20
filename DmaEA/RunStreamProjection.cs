@@ -103,10 +103,7 @@ internal sealed class RunStreamProjection
             }
         }
         signalToRelease?.TrySetResult(true);
-        if (!LiveExplainer.ObserverRunScope.IsCurrentObserverRun)
-        {
-            try { ChunkObserved?.Invoke(chunk); } catch { /* observer sidecar never faults execution */ }
-        }
+        try { ChunkObserved?.Invoke(chunk); } catch { /* observer sidecar never faults execution */ }
     }
 
     /// <summary>
@@ -198,10 +195,7 @@ internal sealed class RunStreamProjection
         if (sealedNow)
         {
             _ = ForgetAfterLingerAsync(runId, buffer);
-            if (!LiveExplainer.ObserverRunScope.IsCurrentObserverRun)
-            {
-                try { RunSealed?.Invoke(runId); } catch { /* observer sidecar never faults execution */ }
-            }
+            try { RunSealed?.Invoke(runId); } catch { /* observer sidecar never faults execution */ }
         }
     }
 

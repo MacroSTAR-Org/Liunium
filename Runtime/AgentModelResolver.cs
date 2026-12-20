@@ -965,29 +965,7 @@ internal sealed class AgentModelResolver : IAgentModelResolver
                 : !string.IsNullOrWhiteSpace(binding.ModelHint)
                     ? binding.ModelHint!.Trim()
                     : ChatProtocols.PeerProxy;
-            var gatewayUrl = PeerProxyModelProvider.ResolveEnvironmentGatewayUrl(
-                binding.GatewayLoopbackUrl ?? PeerProviderProxyHostRegistry.GetHostGatewayLoopbackUrl(hostKey));
-
-            // Security invariant: ApiKey is strictly null; controller credentials NEVER enter worker resolution, memory, SQLite, or SecretStore.
-            return new ChatResolution
-            {
-                IsAvailable = true,
-                BaseUrl = gatewayUrl,
-                ApiKey = null,
-                Model = proxyModel,
-                ModelId = $"peer/{proxyModel}",
-                Protocol = ChatProtocols.PeerProxy,
-                ProxyControllerDeviceId = binding.ControllerDeviceId.Trim(),
-                ProxySessionToken = binding.ProxySessionToken.Trim(),
-                ProxySessionId = binding.SessionId,
-                ProviderInstanceId = candidate.ProviderInstanceId,
-                ProviderVersionId = Guid.Empty,
-                RouteId = candidate.RouteId,
-                RouteVersionId = candidate.RouteVersionId,
-                CandidatePosition = candidate.Position,
-                StrategySource = source,
-                RuntimeBadge = FormatRuntimeBadge(ChatProtocols.PeerProxy, binding.ControllerDeviceId, proxyModel)
-            };
+            return Unavailable(candidate, source, PeerErrorCodes.PolicyDenied, "Peer provider proxy has been removed from Liunium.");
         }
 
         var scope = _tenant.Current;

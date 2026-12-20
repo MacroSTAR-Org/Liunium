@@ -16,7 +16,6 @@
     <ProjectReference Include="..\DmaEA\TinadecCore.DmaEA.csproj" />
     <ProjectReference Include="..\Skills\TinadecCore.Skills.csproj" />
     <ProjectReference Include="..\Tools\TinadecCore.Tools.csproj" />
-    <ProjectReference Include="..\Exploration\TinadecCore.Exploration.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />

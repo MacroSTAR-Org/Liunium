@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using TinadecCore.AspNetCore.Auth;
 using TinadecCore.AspNetCore.Endpoints;
 
 namespace TinadecCore.Api.Tests;
@@ -139,90 +138,6 @@ public sealed class WebAuthAndBrowseTests : IAsyncLifetime
 
         var missingMediaResp = await client.GetAsync($"/api/v1/fs/media?token={EncodeToken(Path.Combine(baseDir, "missing.png"))}");
         Assert.Equal(HttpStatusCode.NotFound, missingMediaResp.StatusCode);
-    }
-
-    [Fact]
-    public async Task AuthEndpoints_SupportForwardedPrincipalHeadersAndWebOidcAllowlists()
-    {
-        using var client = _factory!.CreateClient();
-
-        // Unauthenticated when neither X-Tinadec-Session nor X-User-Id is sent
-        var unauthMe = await client.GetAsync("/auth/me");
-        Assert.Equal(HttpStatusCode.Unauthorized, unauthMe.StatusCode);
-        var unauthPrincipal = await client.GetAsync("/auth/principal");
-        Assert.Equal(HttpStatusCode.Unauthorized, unauthPrincipal.StatusCode);
-
-        // Forwarded BFF principal headers resolve /auth/principal and /auth/me
-        using var req = new HttpRequestMessage(HttpMethod.Get, "/auth/principal");
-        req.Headers.Add(AuthEndpoints.UserIdHeader, "owner-123");
-        req.Headers.Add(AuthEndpoints.TenantIdHeader, "tenant-home");
-        req.Headers.Add(AuthEndpoints.RolesHeader, "owner,admin");
-        req.Headers.Add(AuthEndpoints.AuthMethodHeader, "local_password");
-
-        var principalResp = await client.SendAsync(req);
-        Assert.Equal(HttpStatusCode.OK, principalResp.StatusCode);
-        var principalJson = await principalResp.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.True(principalJson.GetProperty("authenticated").GetBoolean());
-        Assert.Equal("owner-123", principalJson.GetProperty("user_id").GetString());
-        Assert.Equal("tenant-home", principalJson.GetProperty("tenant_id").GetString());
-        Assert.Equal("local_password", principalJson.GetProperty("auth_method").GetString());
-
-        using var meReq = new HttpRequestMessage(HttpMethod.Get, "/auth/me");
-        meReq.Headers.Add(AuthEndpoints.UserIdHeader, "owner-123");
-        var meResp = await client.SendAsync(meReq);
-        Assert.Equal(HttpStatusCode.OK, meResp.StatusCode);
-        var meJson = await meResp.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal("owner-123", meJson.GetProperty("subject").GetString());
-
-        // Web OIDC redirect_uri override + allowlist binding + pending state metadata
-        var store = _factory.Services.GetRequiredService<OidcSessionStore>();
-        var (state, nonce) = store.BeginLogin(
-            redirectUri: "https://chat.example.com/api/v1/web-auth/oidc/callback",
-            returnTo: "/settings",
-            mode: "web",
-            allowedSubjects: ["sub-owner"],
-            allowedEmails: ["owner@example.com"]);
-        var pending = store.ConsumePendingLogin(state);
-        Assert.NotNull(pending);
-        Assert.Equal(nonce, pending!.Nonce);
-        Assert.Equal("https://chat.example.com/api/v1/web-auth/oidc/callback", pending.RedirectUri);
-        Assert.Equal("/settings", pending.ReturnTo);
-        Assert.Equal("web", pending.Mode);
-
-        var opts = new TinadecOidcOptions
-        {
-            Authority = "https://auth.example.com/oidc",
-            ClientId = "cid",
-            ClientSecret = "sec",
-            RedirectUri = "http://127.0.0.1:48730/auth/callback",
-            AllowedSubjects = ["sub-owner"],
-            AllowedEmails = ["Owner@Example.com"]
-        };
-        Assert.True(opts.IsAllowedIdentity(new OidcIdentity("sub-owner", "Owner", null, "other@example.com")));
-        Assert.True(opts.IsAllowedIdentity(new OidcIdentity("sub-other", "Owner", null, "owner@example.com")));
-        Assert.False(opts.IsAllowedIdentity(new OidcIdentity("sub-stranger", "Stranger", null, "stranger@example.com")));
-
-        // Verify OidcClient honors dynamic redirectUriOverride in authorization URL
-        using var discoveryHttp = new HttpClient(new FakeDiscoveryHandler());
-        var oidcClient = new OidcClient(Options.Create(opts), discoveryHttp);
-        var authUrl = await oidcClient.BuildAuthorizationUrlAsync(
-            "st-1",
-            "nonce-1",
-            "https://chat.example.com/auth/callback",
-            CancellationToken.None);
-        Assert.Contains(Uri.EscapeDataString("https://chat.example.com/auth/callback"), authUrl);
-    }
-
-    private sealed class FakeDiscoveryHandler : HttpMessageHandler
-    {
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
-            {
-                Content = new StringContent(
-                    """{"authorization_endpoint":"https://auth.example.com/oidc/auth","token_endpoint":"https://auth.example.com/oidc/token","userinfo_endpoint":"https://auth.example.com/oidc/me","jwks_uri":"https://auth.example.com/oidc/jwks"}""",
-                    Encoding.UTF8,
-                    "application/json")
-            });
     }
 
     private sealed class Factory(string root) : IsolatedApiFactory

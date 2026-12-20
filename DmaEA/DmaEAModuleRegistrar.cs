@@ -2,7 +2,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TinadecCore.Abstractions;
 using TinadecCore.Abstractions.Ports;
-using TinadecCore.DmaEA.LiveExplainer;
 using TinadecCore.Persistence;
 
 namespace TinadecCore.DmaEA;
@@ -66,7 +65,6 @@ public sealed class DmaEAModuleRegistrar : IModuleRegistrar
         builder.Services.AddSingleton<IApprovalGateJudge, ApprovalGateJudge>();
         builder.Services.AddSingleton<AgentInstanceService>();
         builder.Services.AddSingleton<IAgentInstanceService>(sp => sp.GetRequiredService<AgentInstanceService>());
-        builder.Services.AddSingleton<AgentEvaluationService>();
         builder.Services.AddSingleton<IAgentToolAuthorization>(sp => sp.GetRequiredService<AgentInstanceService>());
         builder.Services.AddSingleton<IOperationalTriggerEvaluator, OperationalTriggerEvaluator>();
         builder.Services.AddSingleton<TinadecCore.Abstractions.Ports.IOrchestrationDirectiveValidator, Orchestration.OrchestrationDirectiveValidator>();
@@ -99,23 +97,6 @@ public sealed class DmaEAModuleRegistrar : IModuleRegistrar
         builder.Services.AddSingleton<ITeammateControlPort>(sp => sp.GetRequiredService<FullDuplexRunEngine>());
         builder.Services.AddHostedService(sp => sp.GetRequiredService<FullDuplexRunEngine>());
         builder.Services.AddSingleton<SideQuestionService>();
-        builder.Services.AddSingleton<LiveExplainerOptions>();
-        builder.Services.AddSingleton<LiveExplainerStore>();
-        builder.Services.AddSingleton<ILiveExplainerModelInvoker, DefaultLiveExplainerModelInvoker>();
-        builder.Services.AddSingleton<LiveExplainerScoutRunner>(sp => new LiveExplainerScoutRunner(
-            sp.GetRequiredService<ILiveExplainerModelInvoker>()));
-        builder.Services.AddSingleton<LiveExplainerService>(sp => new LiveExplainerService(
-            sp.GetRequiredService<ILifecycleManager>(),
-            sp.GetRequiredService<LiveExplainerStore>(),
-            sp.GetRequiredService<ILiveExplainerModelInvoker>(),
-            sp.GetRequiredService<LiveExplainerScoutRunner>(),
-            sp.GetService<IToolExecutionCoordinator>(),
-            sp.GetService<Microsoft.EntityFrameworkCore.IDbContextFactory<SessionPlanDbContext>>(),
-            sp.GetService<RunStreamProjection>(),
-            sp.GetService<IGovernanceTopicSink>(),
-            sp.GetRequiredService<LiveExplainerOptions>(),
-            sp.GetService<Microsoft.Extensions.Logging.ILogger<LiveExplainerService>>()));
-        builder.Services.AddHostedService(sp => sp.GetRequiredService<LiveExplainerService>());
         builder.Services.AddSingleton<IFullDuplexRunCoordinator, FullDuplexRunCoordinator>();
         builder.RegisterModule(new ModuleDescriptor
         {

@@ -3,11 +3,9 @@
     <Project Path="Contracts/TinadecCore.Contracts.csproj" />
     <Project Path="Abstractions/TinadecCore.Abstractions.csproj" />
     <Project Path="Persistence/TinadecCore.Persistence.csproj" />
-    <Project Path="VectorStore/TinadecCore.VectorStore.csproj" />
     <Project Path="Tenancy/TinadecCore.Tenancy.csproj" />
     <Project Path="AgentConfiguration/TinadecCore.AgentConfiguration.csproj" />
     <Project Path="Storage.Migrations.Sqlite/TinadecCore.Storage.Migrations.Sqlite.csproj" />
-    <Project Path="Storage.Migrations.PostgreSql/TinadecCore.Storage.Migrations.PostgreSql.csproj" />
     <Project Path="Strategies/TinadecCore.Strategies.fsproj" />
   </Folder>
   <Folder Name="/src/modules/">
@@ -22,15 +20,11 @@
     <Project Path="Governance/TinadecCore.Governance.csproj" />
     <Project Path="Tools/TinadecCore.Tools.csproj" />
     <Project Path="TinaChat/TinadecCore.TinaChat.csproj" />
-    <Project Path="Companion/TinadecCore.Companion.csproj" />
     <Project Path="AgentGraph/TinadecCore.AgentGraph.csproj" />
-    <Project Path="Exploration/TinadecCore.Exploration.csproj" />
-    <Project Path="Peers/TinadecCore.Peers.csproj" />
   </Folder>
   <Folder Name="/src/host/">
     <Project Path="Runtime/TinadecCore.Runtime.csproj" />
     <Project Path="AspNetCore/TinadecCore.AspNetCore.csproj" />
-    <Project Path="AcpServer/TinadecCore.AcpServer.csproj" />
     <Project Path="Api/TinadecCore.Api.csproj" />
   </Folder>
   <Folder Name="/tests/">

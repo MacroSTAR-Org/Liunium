@@ -82,13 +82,11 @@ public sealed class ApiEndpointTests : IClassFixture<ApiEndpointFactory>
 
         // modules include the explicit Governance policy-decision module.
         Assert.True(root.TryGetProperty("modules", out var modules));
-        // One registrar per Core module; the peers module (Wave 1 peer foundation) took this to 18.
-        Assert.Equal(18, modules.GetArrayLength());
+        // One registrar per retained Liunium Core module (vector_store, companion, exploration, peers removed).
+        Assert.Equal(14, modules.GetArrayLength());
         Assert.Contains(modules.EnumerateArray(), module => module.GetProperty("module_id").GetString() == "tina_chat");
         Assert.Contains(modules.EnumerateArray(), module => module.GetProperty("module_id").GetString() == "governance");
         Assert.Contains(modules.EnumerateArray(), module => module.GetProperty("module_id").GetString() == "agent_graph");
-        Assert.Contains(modules.EnumerateArray(), module => module.GetProperty("module_id").GetString() == "companion");
-        Assert.Contains(modules.EnumerateArray(), module => module.GetProperty("module_id").GetString() == "peers");
 
         // design_notes
         Assert.True(root.TryGetProperty("design_notes", out _));
@@ -169,7 +167,7 @@ public sealed class ApiEndpointTests : IClassFixture<ApiEndpointFactory>
         await using var manifestStream = await manifestResponse.Content.ReadAsStreamAsync();
         using var manifestDoc = await JsonDocument.ParseAsync(manifestStream);
         var modules = manifestDoc.RootElement.GetProperty("modules").EnumerateArray().ToList();
-        Assert.Equal(18, modules.Count);
+        Assert.Equal(14, modules.Count);
         Assert.All(modules, m =>
         {
             Assert.True(m.TryGetProperty("registration_status", out var state));

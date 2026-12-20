@@ -19,7 +19,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 using TinadecCore.Abstractions.Ports;
 using TinadecCore.AgentConfiguration;
 using TinadecCore.AspNetCore.Endpoints;
-using TinadecCore.Companion;
 using TinadecCore.DmaEA;
 using TinadecCore.Lifecycle;
 using TinadecCore.Persistence;
@@ -32,7 +31,6 @@ namespace TinadecCore.Api.Tests;
 /// 1. Durable configuration projection stamp (_tinadec_projection_stamps) skips redundant cold-start TOML re-projection
 ///    when file bytes + schema stamp match, and invalidates cleanly when TOML changes on disk;
 /// 2. O(N) live-source validation still catches dangling active references across large catalogs;
-/// 3. CompanionAutonomyService backs off automatic due-list polling after 403/quota/model outages and clears on config update;
 /// 4. StorageLifecycleService.GetEventSignalTask wakes immediately on AppendEventAsync instead of polling slowly;
 /// 5. DmaeaEndpoints SSE follow propagates HttpContext.RequestAborted to IFullDuplexRunCoordinator.FollowAsync.
 /// </summary>
@@ -244,79 +242,6 @@ public sealed class PerformanceAndConnectionRegressionTests : IAsyncLifetime
         var compileEx = await Assert.ThrowsAsync<ConfigurationDocumentException>(() =>
             sp2.GetRequiredService<IConfigurationProjectionCoordinator>().CompileAsync());
         Assert.Equal("configuration_source_reference", compileEx.Code);
-    }
-
-    [Fact]
-    public async Task CompanionAutonomy_BacksOffAutomaticDueChecksOnQuotaFailure_AndResetsOnConfigEdit()
-    {
-        var scopeRoot = Path.Combine(_root, "companion-backoff");
-        var dataRoot = Path.Combine(scopeRoot, "data");
-        Directory.CreateDirectory(dataRoot);
-        var dbPath = Path.Combine(dataRoot, "tinadec.db");
-
-        var config = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["TinadecPersistence:Provider"] = "Sqlite",
-                ["TinadecPersistence:DataRoot"] = dataRoot,
-                ["TinadecPersistence:Sqlite:DatabasePath"] = dbPath
-            })
-            .Build();
-
-        var services = new ServiceCollection();
-        services.AddSingleton<IConfiguration>(config);
-        services.AddLogging();
-        services.AddTinadecPersistence(config, scopeRoot);
-        services.AddTinadecCore();
-        services.Replace(ServiceDescriptor.Singleton<IAgentChatClientFactory>(new QuotaFailingChatFactory()));
-
-        await using var sp = services.BuildServiceProvider();
-        await sp.GetRequiredService<IStorageMigrationRunner>().RunAsync();
-
-        var dbFactory = sp.GetRequiredService<IDbContextFactory<CompanionDbContext>>();
-        var tenant = sp.GetRequiredService<ITenantContextAccessor>().Current;
-        var autonomy = sp.GetRequiredService<CompanionAutonomyService>();
-        var companionId = Guid.NewGuid();
-        var oldUpdate = DateTimeOffset.UtcNow.AddHours(-2);
-
-        await using (var db = await dbFactory.CreateDbContextAsync())
-        {
-            db.Companions.Add(new CompanionAgentRecord
-            {
-                Id = companionId,
-                TenantId = tenant.TenantId,
-                Name = "Backoff Companion",
-                Status = "active",
-                Role = "autonomous",
-                AutonomyEnabled = true,
-                AutonomyPaused = false,
-                AutonomyIntervalMinutes = 1,
-                AutonomyDailyBudget = 5,
-                CreatedAt = oldUpdate,
-                UpdatedAt = oldUpdate
-            });
-            await db.SaveChangesAsync();
-        }
-
-        Assert.Contains(companionId, await autonomy.DueCompanionIdsAsync());
-
-        // Simulate failing with HTTP 403 insufficient_user_quota -> should back off >= 15 min so next poll skips it.
-        var tickResult = await autonomy.TickAsync(companionId);
-        Assert.Contains("model_unavailable", JsonSerializer.Serialize(tickResult));
-        Assert.DoesNotContain(companionId, await autonomy.DueCompanionIdsAsync());
-
-        Assert.Equal(TimeSpan.FromMinutes(15), CompanionAutonomyService.ComputeFailureDelay(1, 1, isQuotaOrAuth: true));
-        Assert.Equal(TimeSpan.FromMinutes(30), CompanionAutonomyService.ComputeFailureDelay(1, 2, isQuotaOrAuth: true));
-        Assert.Equal(TimeSpan.FromMinutes(60), CompanionAutonomyService.ComputeFailureDelay(1, 5, isQuotaOrAuth: true));
-
-        // Updating companion configuration (UpdatedAt advances beyond failure timestamp) clears failure backoff immediately.
-        await using (var db = await dbFactory.CreateDbContextAsync())
-        {
-            var row = await db.Companions.SingleAsync(x => x.Id == companionId);
-            row.UpdatedAt = DateTimeOffset.UtcNow.AddMinutes(-2);
-            await db.SaveChangesAsync();
-        }
-        Assert.Contains(companionId, await autonomy.DueCompanionIdsAsync());
     }
 
     [Fact]

@@ -56,15 +56,6 @@ public static class InteractionsEndpoints
 
     static async Task<IResult> CreateInteraction(Guid sessionId, HttpRequest req, IDbContextFactory<AgentConfigurationDbContext> cfgFactory, GlobalAgentConfiguration globalConfig, IDbContextFactory<LifecycleDbContext> lifecycleDbFactory, ITenantContextAccessor tenant, IAgentModelResolver modelResolver, ProjectSessionStore sessions, IConversationStore conversations, IFullDuplexRunCoordinator coordinator, IMessageAttachmentStore attachments, StorageLifecycleService lifecycle, ILifecycleManager lifecycleManager, CancellationToken ct)
     {
-        if (PeerDeviceEndpoints.IsObserverPeerRequest(req.HttpContext))
-        {
-            return PeerDeviceEndpoints.Problem(
-                req.HttpContext,
-                StatusCodes.Status403Forbidden,
-                PeerErrorCodes.PolicyDenied,
-                "Observer peers cannot submit session interactions.");
-        }
-
         JsonElement el;
         try
         {
@@ -121,12 +112,12 @@ public static class InteractionsEndpoints
                     ? bodyClientMessageId!
                     : Guid.NewGuid().ToString("N");
 
-        var rawControllerId = req.Headers[PeerDeviceEndpoints.PeerControllerIdHeader].FirstOrDefault()?.Trim();
+        var rawControllerId = req.Headers["x-tinadec-peer-controller-id"].FirstOrDefault()?.Trim();
         var originDeviceId = string.IsNullOrWhiteSpace(rawControllerId)
             || string.Equals(rawControllerId, "local", StringComparison.OrdinalIgnoreCase)
             ? string.Empty
             : rawControllerId;
-        var rawControllerName = req.Headers[PeerDeviceEndpoints.PeerControllerNameHeader].FirstOrDefault()?.Trim();
+        var rawControllerName = req.Headers["x-tinadec-peer-controller-name"].FirstOrDefault()?.Trim();
         var originDisplayName = !string.IsNullOrWhiteSpace(rawControllerName)
             ? rawControllerName
             : originDeviceId.Length == 0

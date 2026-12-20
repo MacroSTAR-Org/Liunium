@@ -168,13 +168,13 @@ public static class AttachmentEndpoints
             [FromServices] IServiceProvider services,
             CancellationToken ct) =>
         {
-            if (PeerDeviceEndpoints.IsObserverPeerRequest(request.HttpContext))
+            if (request.HttpContext.Request.Headers.TryGetValue("x-tinadec-peer-role", out var peerRoleValues)
+                && string.Equals(peerRoleValues.FirstOrDefault()?.Trim(), "observer", StringComparison.OrdinalIgnoreCase))
             {
-                return PeerDeviceEndpoints.Problem(
-                    request.HttpContext,
-                    StatusCodes.Status403Forbidden,
-                    PeerErrorCodes.PolicyDenied,
-                    "Observer peers cannot stage attachments.");
+                return Results.Problem(
+                    statusCode: StatusCodes.Status403Forbidden,
+                    title: "Observer peers cannot stage attachments.",
+                    extensions: new Dictionary<string, object?> { ["code"] = PeerErrorCodes.PolicyDenied });
             }
 
             string? rawStageId;
@@ -378,7 +378,10 @@ public static class AttachmentEndpoints
             }
             catch (PeerException ex) when (ex.StatusCode == StatusCodes.Status403Forbidden)
             {
-                return PeerDeviceEndpoints.Problem(request.HttpContext, StatusCodes.Status403Forbidden, ex.Code, ex.Message);
+                return Results.Problem(
+                    statusCode: StatusCodes.Status403Forbidden,
+                    title: ex.Message,
+                    extensions: new Dictionary<string, object?> { ["code"] = ex.Code });
             }
             catch (PeerException ex)
             {

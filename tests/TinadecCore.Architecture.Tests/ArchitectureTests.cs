@@ -9,7 +9,6 @@ public sealed class ArchitectureTests
     private static readonly Assembly ContractsAssembly = typeof(Contracts.Dtos.HealthResponseDto).Assembly;
     private static readonly Assembly AbstractionsAssembly = typeof(Abstractions.ITinadecCoreBuilder).Assembly;
     private static readonly Assembly PersistenceAssembly = typeof(Persistence.ServiceCollectionExtensions).Assembly;
-    private static readonly Assembly VectorStoreAssembly = typeof(VectorStore.VectorStoreModuleRegistrar).Assembly;
     private static readonly Assembly StrategiesAssembly = typeof(Strategies.ContextBudget).Assembly;
     private static readonly Assembly DmaEAAssembly = typeof(DmaEA.DmaEAModuleRegistrar).Assembly;
     private static readonly Assembly ModelsAssembly = typeof(Models.ModelsModuleRegistrar).Assembly;
@@ -27,22 +26,20 @@ public sealed class ArchitectureTests
 
     private static readonly Assembly[] AllModuleAssemblies =
     [
-        ContractsAssembly, AbstractionsAssembly, PersistenceAssembly, VectorStoreAssembly, StrategiesAssembly,
+        ContractsAssembly, AbstractionsAssembly, PersistenceAssembly, StrategiesAssembly,
         DmaEAAssembly, ModelsAssembly, ContextAssembly, PromptsAssembly,
         MemoryAssembly, SkillsAssembly, LoopGuardAssembly, LifecycleAssembly, GovernanceAssembly,
         TinaChatAssembly, RuntimeAssembly, AspNetCoreAssembly, ApiAssembly,
         typeof(Tenancy.TenancyModuleRegistrar).Assembly, typeof(AgentConfiguration.AgentConfigurationModuleRegistrar).Assembly,
         typeof(AgentGraph.AgentGraphModuleRegistrar).Assembly, typeof(Tools.ToolsModuleRegistrar).Assembly,
-        typeof(Companion.CompanionModuleRegistrar).Assembly, typeof(Exploration.ExplorationModuleRegistrar).Assembly,
-        typeof(Peers.PeersModuleRegistrar).Assembly, typeof(AcpServer.AcpHostRunner).Assembly,
-        typeof(Storage.Migrations.Sqlite.ActionApprovalNonce).Assembly, typeof(Storage.Migrations.PostgreSql.ActionApprovalNonce).Assembly
+        typeof(Storage.Migrations.Sqlite.ActionApprovalNonce).Assembly
     ];
 
     // TinadecCore.AspNetCore is intentionally excluded: it is the second
     // ASP.NET-allowed host assembly alongside Api.
     private static readonly Assembly[] NonApiModuleAssemblies =
     [
-        ContractsAssembly, AbstractionsAssembly, PersistenceAssembly, VectorStoreAssembly, StrategiesAssembly,
+        ContractsAssembly, AbstractionsAssembly, PersistenceAssembly, StrategiesAssembly,
         DmaEAAssembly, ModelsAssembly, ContextAssembly, PromptsAssembly,
         MemoryAssembly, SkillsAssembly, LoopGuardAssembly, LifecycleAssembly, GovernanceAssembly,
         TinaChatAssembly, RuntimeAssembly
@@ -183,21 +180,6 @@ public sealed class ArchitectureTests
                 .GetResult();
             Assert.True(result.IsSuccessful,
                 $"Persistence should not depend on {dep}.\n{FormatFailures(result)}");
-        }
-    }
-
-    [Fact]
-    public void VectorStoreDependsOnlyOnFoundationCapabilities()
-    {
-        var forbidden = new[]
-        {
-            "TinadecCore.Models", "TinadecCore.Context", "TinadecCore.Memory", "TinadecCore.Runtime", "TinadecCore.AspNetCore", "TinadecCore.Api"
-        };
-
-        foreach (var dep in forbidden)
-        {
-            var result = Types.InAssembly(VectorStoreAssembly).Should().NotHaveDependencyOn(dep).GetResult();
-            Assert.True(result.IsSuccessful, $"VectorStore should not depend on {dep}.\n{FormatFailures(result)}");
         }
     }
 

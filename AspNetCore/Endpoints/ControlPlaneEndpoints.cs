@@ -120,8 +120,6 @@ public static class ControlPlaneEndpoints
             .Produces<ApprovalPolicySummaryDto>();
         app.MapPost("/api/v1/approvals/batch-decision", async (BatchApprovalDecisionRequestDto input, HttpContext ctx, ControlPlaneService service, CancellationToken ct) =>
         {
-            if (PeerDeviceEndpoints.IsObserverPeerRequest(ctx))
-                return PeerDeviceEndpoints.Problem(ctx, StatusCodes.Status403Forbidden, TinadecCore.Abstractions.Ports.PeerErrorCodes.PolicyDenied, "Observer peer role is not permitted to decide approvals.");
             var (deviceId, deviceName) = await ResolveApprovalDeciderAsync(ctx, ct).ConfigureAwait(false);
             return await service.BatchDecideApprovals(input, ct, deviceId, deviceName).ConfigureAwait(false);
         }).Produces<BatchApprovalDecisionResponseDto>();
@@ -130,8 +128,6 @@ public static class ControlPlaneEndpoints
         app.MapGet("/api/v1/approvals/{id:guid}", (Guid id, ControlPlaneService service, CancellationToken ct) => service.GetApproval(id, ct));
         app.MapPost("/api/v1/approvals/{id:guid}/decision", async (Guid id, ApprovalDecisionRequestDto input, HttpContext ctx, ControlPlaneService service, CancellationToken ct) =>
         {
-            if (PeerDeviceEndpoints.IsObserverPeerRequest(ctx))
-                return PeerDeviceEndpoints.Problem(ctx, StatusCodes.Status403Forbidden, TinadecCore.Abstractions.Ports.PeerErrorCodes.PolicyDenied, "Observer peer role is not permitted to decide approvals.");
             var (deviceId, deviceName) = await ResolveApprovalDeciderAsync(ctx, ct).ConfigureAwait(false);
             return await service.DecideApproval(id, input, ct, deviceId, deviceName).ConfigureAwait(false);
         }).Produces<ApprovalDecisionResponseDto>();
@@ -147,23 +143,10 @@ public static class ControlPlaneEndpoints
         return app;
     }
 
-    private static async Task<(string DeviceId, string DeviceName)> ResolveApprovalDeciderAsync(HttpContext context, CancellationToken ct)
+    private static Task<(string DeviceId, string DeviceName)> ResolveApprovalDeciderAsync(HttpContext context, CancellationToken ct)
     {
-        var origin = PeerDeviceEndpoints.ResolveApprovalDeciderOrigin(context);
-        if (string.Equals(origin.DeviceId, "local", StringComparison.OrdinalIgnoreCase)
-            && string.IsNullOrWhiteSpace(context.Request.Headers[PeerDeviceEndpoints.PeerControllerNameHeader].FirstOrDefault()))
-        {
-            var peerIdentity = context.RequestServices.GetService<TinadecCore.Abstractions.Ports.IPeerIdentityService>();
-            if (peerIdentity is not null)
-            {
-                var local = await peerIdentity.EnsureLocalIdentityAsync(ct).ConfigureAwait(false);
-                if (!string.IsNullOrWhiteSpace(local.DisplayName))
-                {
-                    return ("local", local.DisplayName);
-                }
-            }
-        }
-        return origin;
+        var name = Environment.MachineName?.Trim() is { Length: > 0 } machine ? machine : "local";
+        return Task.FromResult(("local", name));
     }
 
     private static bool ParseForce(HttpRequest request)

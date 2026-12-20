@@ -9,7 +9,6 @@ using TinadecCore.Context;
 using TinadecCore.Contracts.Dtos;
 using TinadecCore.Contracts.Events;
 using TinadecCore.DmaEA;
-using TinadecCore.DmaEA.LiveExplainer;
 using TinadecCore.Lifecycle;
 using TinadecCore.Persistence;
 using TinadecCore.Runtime;
@@ -191,14 +190,8 @@ public sealed class RunContextDiagnosticsTests
     [Fact]
     public void UnifiedGovernanceSignals_DetectsAllNineSignals_Streaks_DiffStats_AndErrorFrames()
     {
-        // Verify LiveExplainer GovernanceSignalCodes exposes all 9 unified codes and SentinelAlert supports each.
+        // Verify GovernanceSignalCodes exposes all 9 unified codes.
         Assert.Equal(9, GovernanceSignalCodes.All.Count);
-        foreach (var code in GovernanceSignalCodes.All)
-        {
-            var alert = LiveExplainerSemanticFolder.CreateSentinelAlert(code, "unit-test");
-            Assert.Equal(code, alert.Code);
-            Assert.False(string.IsNullOrWhiteSpace(alert.SuggestedSteerPrompt));
-        }
 
         var service = new RunContextDiagnosticsService(new FakeLifecycleManager());
         var t0 = DateTimeOffset.Parse("2026-11-22T01:00:00Z");

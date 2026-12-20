@@ -63,79 +63,6 @@ public static class EvolutionEndpoints
             catch (UnauthorizedAccessException ex) { return Results.Json(new { code = "FORBIDDEN_PROPOSAL", message = ex.Message }, statusCode: 403); }
         });
 
-        // Promotion is a human review decision: the supplied evaluation run is
-        // re-checked against the current suite, proposal and control version,
-        // then the sanitized proposal is published as an immutable agent version.
-        // Canary and activation remain future pipeline stages.
-        app.MapPost("/api/v1/agent-evolution/proposals/{candidateId}/promote", async (Guid candidateId, PromoteAgentCandidateRequest? request, IAgentInstanceService instances, IAgentConfigurationService configurations, AgentEvaluationService evaluations, CancellationToken ct) =>
-            await AgentCandidatePromotion.PromoteAsync(instances, configurations, evaluations, candidateId, request?.Reason, request?.EvalRunId, ct));
-
-        // Evaluation evidence for human review: the proposal, the replayed
-        // source run (task outcomes, supervision rounds, milestones), and the
-        // paired evaluation runs recorded against this candidate.
-        app.MapGet("/api/v1/agent-evolution/proposals/{candidateId}/evaluation", async (Guid candidateId, IAgentInstanceService instances, IRunReplayService replay, AgentEvaluationService evaluations, CancellationToken ct) =>
-        {
-            try
-            {
-                var (candidate, proposal) = await instances.GetCandidateWithProposalAsync(candidateId, ct);
-                var sourceReplay = await replay.BuildReplayAsync(candidate.SourceRunId.ToString(), ct);
-                var evalRuns = await evaluations.ListRunsAsync(candidateId, ct);
-                return Results.Ok(new
-                {
-                    candidate_id = candidate.Id,
-                    name = candidate.Name,
-                    layer = candidate.Layer,
-                    agent_type = candidate.AgentType,
-                    status = candidate.Status,
-                    confidence = candidate.ConfidenceScore,
-                    proposal,
-                    eval_run_id = candidate.EvalRunId,
-                    eval_runs = evalRuns,
-                    source_run_replay = sourceReplay is null ? null : new
-                    {
-                        run_id = sourceReplay.RunId,
-                        status = sourceReplay.Status,
-                        tasks = sourceReplay.Tasks.Select(task => new
-                        {
-                            task_key = task.TaskKey,
-                            lane_key = task.LaneKey,
-                            status = task.Status,
-                            summary = task.Summary,
-                            evidence = task.Evidence
-                        }),
-                        lanes = sourceReplay.Lanes.Select(lane => new
-                        {
-                            lane_key = lane.LaneKey,
-                            status = lane.Status,
-                            escalated = lane.Escalated,
-                            task_keys = lane.TaskKeys,
-                            waits = lane.Waits.Select(w => new
-                            {
-                                waiting_task = w.WaitingTaskKey,
-                                lane = w.Lane,
-                                predicate = w.Predicate
-                            })
-                        }),
-                        supervision_rounds = sourceReplay.SupervisionRounds.Select(round => new
-                        {
-                            revision_round = round.RevisionRound,
-                            decision = round.Decision,
-                            reasons = round.Reasons
-                        }),
-                        milestones = sourceReplay.Milestones.Select(milestone => new
-                        {
-                            event_type = milestone.EventType,
-                            timestamp = milestone.Timestamp
-                        })
-                    }
-                });
-            }
-            catch (KeyNotFoundException)
-            {
-                return Results.NotFound(new { code = "NOT_FOUND", candidate_id = candidateId, message = "Agent candidate was not found." });
-            }
-        });
-
         app.MapPost("/api/v1/agent-evolution/proposals/{candidateId}/reject", async (Guid candidateId, ReviewDecisionRequest? request, IAgentInstanceService instances, CancellationToken ct) =>
             await DecideAsync(instances, candidateId, "rejected", request, ct));
 
@@ -198,19 +125,7 @@ public static class EvolutionEndpoints
                 return Results.NotFound(new { code = "NOT_FOUND", proposal_id = proposalId, message = "Context evolution proposal was not found." });
             }
 
-            IReadOnlyList<EvalRunSummaryResponse> evalRuns = [];
-            if (proposal.LinkedAgentCandidateId is { } candidateId && candidateId != Guid.Empty
-                && services.GetService<AgentEvaluationService>() is { } evaluations)
-            {
-                try
-                {
-                    evalRuns = await evaluations.ListRunsAsync(candidateId, ct).ConfigureAwait(false);
-                }
-                catch (KeyNotFoundException)
-                {
-                    evalRuns = [];
-                }
-            }
+            IReadOnlyList<object> evalRuns = [];
 
             var diagnosticsSnapshots = new List<object>();
             if (services.GetService<IRunContextDiagnosticsService>() is { } diagnosticsService)
@@ -362,68 +277,12 @@ public static class EvolutionEndpoints
 
             if (effectiveEvalRunId is { } evalRunId && evalRunId != Guid.Empty)
             {
-                var evaluations = services.GetService<AgentEvaluationService>();
-                if (evaluations is null)
+                return Results.Json(new
                 {
-                    return Results.Json(new
-                    {
-                        code = "EVAL_UNAVAILABLE",
-                        proposal_id = proposalId,
-                        message = "AgentEvaluationService is not registered in this host."
-                    }, statusCode: StatusCodes.Status422UnprocessableEntity);
-                }
-
-                if (proposal.LinkedAgentCandidateId is { } linkedCandidateId && linkedCandidateId != Guid.Empty
-                    && services.GetService<IAgentInstanceService>() is { } instances
-                    && services.GetService<IAgentConfigurationService>() is { } configurations)
-                {
-                    var (candidate, candidatePayload) = await instances.GetCandidateWithProposalAsync(linkedCandidateId, ct).ConfigureAwait(false);
-                    var sanitized = CandidateProposalSanitizer.Sanitize(candidate, candidatePayload);
-                    var gateDecision = await evaluations.AssertPromotableAsync(candidate, sanitized, evalRunId, ct).ConfigureAwait(false);
-                    verifiedGateStatus = gateDecision.Gate.Status;
-
-                    if (string.Equals(proposal.Kind, ContextEvolutionProposalKinds.PromptDedupProposal, StringComparison.OrdinalIgnoreCase))
-                    {
-                        var draft = JsonSerializer.SerializeToElement(await configurations.CreateDraftAsync("agent", sanitized.Payload, ct).ConfigureAwait(false));
-                        var agentId = draft.GetProperty("id").GetGuid();
-                        var revision = draft.GetProperty("revision").GetInt64();
-                        await configurations.PublishAsync(agentId, revision, ct).ConfigureAwait(false);
-                        await instances.DecideCandidateAsync(linkedCandidateId, "promoted", request?.Reason, ct, agentId, evalRunId).ConfigureAwait(false);
-                        promotedAgentId = agentId;
-                    }
-                }
-                else
-                {
-                    var evalDetail = await evaluations.GetRunAsync(evalRunId, ct).ConfigureAwait(false);
-                    if (evalDetail is null)
-                    {
-                        return Results.Json(new
-                        {
-                            code = "EVAL_RUN_INVALID",
-                            proposal_id = proposalId,
-                            message = "Evaluation run was not found."
-                        }, statusCode: StatusCodes.Status422UnprocessableEntity);
-                    }
-                    if (!string.Equals(evalDetail.Run.Status, "completed", StringComparison.OrdinalIgnoreCase))
-                    {
-                        return Results.Conflict(new
-                        {
-                            code = "EVAL_RUN_INCOMPLETE",
-                            proposal_id = proposalId,
-                            message = "Evaluation run has not completed."
-                        });
-                    }
-                    if (!string.Equals(evalDetail.Run.GateStatus, "passed", StringComparison.OrdinalIgnoreCase))
-                    {
-                        return Results.Json(new
-                        {
-                            code = "EVAL_GATE_FAILED",
-                            proposal_id = proposalId,
-                            message = $"Evaluation gate status is '{evalDetail.Run.GateStatus ?? "failed"}'."
-                        }, statusCode: StatusCodes.Status422UnprocessableEntity);
-                    }
-                    verifiedGateStatus = evalDetail.Run.GateStatus;
-                }
+                    code = "EVAL_UNAVAILABLE",
+                    proposal_id = proposalId,
+                    message = "Agent evaluation gate has been removed from Liunium."
+                }, statusCode: StatusCodes.Status422UnprocessableEntity);
             }
 
             // 2. Mode-scoped context_policy_proposal -> publish updated mode version with P0 context_strategy / context_advanced
@@ -559,28 +418,6 @@ public static class EvolutionEndpoints
             return ex.Code == "configuration_conflict"
                 ? Results.Conflict(new { code = "POLICY_CONFLICT", proposal_id = proposalId, message = ex.Message, diagnostics = ex.Diagnostics })
                 : Results.BadRequest(new { code = "INVALID_POLICY", proposal_id = proposalId, message = ex.Message, diagnostics = ex.Diagnostics });
-        }
-        catch (EvalRunInvalidException ex)
-        {
-            return Results.Json(new { code = "EVAL_RUN_INVALID", proposal_id = proposalId, message = ex.Message }, statusCode: StatusCodes.Status422UnprocessableEntity);
-        }
-        catch (EvalRunIncompleteException ex)
-        {
-            return Results.Conflict(new { code = "EVAL_RUN_INCOMPLETE", proposal_id = proposalId, message = ex.Message });
-        }
-        catch (EvalStaleException ex)
-        {
-            return Results.Conflict(new { code = "EVAL_STALE", proposal_id = proposalId, message = ex.Message });
-        }
-        catch (EvalGateFailedException ex)
-        {
-            return Results.Json(new
-            {
-                code = "EVAL_GATE_FAILED",
-                proposal_id = proposalId,
-                message = ex.Message,
-                failures = ex.Failures.Select(f => new { code = f.Code, case_id = f.CaseId, detail = f.Detail })
-            }, statusCode: StatusCodes.Status422UnprocessableEntity);
         }
         catch (KeyNotFoundException ex)
         {

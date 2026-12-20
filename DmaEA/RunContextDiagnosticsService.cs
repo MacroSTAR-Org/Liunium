@@ -5,7 +5,6 @@ using Microsoft.Extensions.Logging;
 using TinadecCore.Abstractions.Ports;
 using TinadecCore.Contracts.Dtos;
 using TinadecCore.Contracts.Events;
-using TinadecCore.DmaEA.LiveExplainer;
 
 namespace TinadecCore.DmaEA;
 
@@ -1707,9 +1706,9 @@ public sealed class RunContextDiagnosticsService : IRunContextDiagnosticsService
         foreach (var e in events)
         {
             var summary = PayloadString(e.Payload, "summary") ?? PayloadString(e.Payload, "message");
-            if (LiveExplainerSemanticFolder.ClassifyLifecycleEvent(e.EventType, summary, e.Payload) is { } classified)
+            if (ClassifyLifecycleEvent(e.EventType, summary) is { } classified)
             {
-                codes.Add(classified.Code);
+                codes.Add(classified);
             }
         }
 
@@ -1724,6 +1723,29 @@ public sealed class RunContextDiagnosticsService : IRunContextDiagnosticsService
         }
 
         return codes;
+    }
+
+    // Inlined from removed DmaEA/LiveExplainer/LiveExplainerSemanticFolder.cs so diagnostics behavior stays identical.
+    private static string? ClassifyLifecycleEvent(string eventType, string? summary)
+    {
+        if (string.IsNullOrWhiteSpace(eventType)) return null;
+        var lowerType = eventType.Trim().ToLowerInvariant();
+        var lowerSummary = (summary ?? string.Empty).ToLowerInvariant();
+
+        if (lowerType.Contains("approval.rejected") || lowerType.Contains("approval_rejected") || lowerType.Contains("tool.rejected"))
+            return GovernanceSignalCodes.ApprovalRejected;
+        if (lowerType.Contains("stale") || lowerSummary.Contains("fs_stale_version") || lowerSummary.Contains("stale version"))
+            return GovernanceSignalCodes.FsStaleVersion;
+        if (lowerType.Contains("loop") || lowerSummary.Contains("loop_guard") || lowerSummary.Contains("loop detected"))
+            return GovernanceSignalCodes.LoopDetected;
+        if (lowerType.Contains("timeout") || lowerSummary.Contains("timed out"))
+            return GovernanceSignalCodes.Timeout;
+        if (lowerType.Contains("lease.conflict") || lowerType.Contains("worktree_guard") || lowerSummary.Contains("write_scope"))
+            return GovernanceSignalCodes.WorktreeGuard;
+        if (lowerType.Contains("context_pressure") || lowerSummary.Contains("context pressure"))
+            return GovernanceSignalCodes.ContextPressure;
+
+        return null;
     }
 
     private static IReadOnlyList<DiagnosticToolExecutionItem> BuildDiagnosticToolExecutions(

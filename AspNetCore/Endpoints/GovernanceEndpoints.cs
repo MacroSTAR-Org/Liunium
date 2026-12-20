@@ -48,14 +48,6 @@ public static class GovernanceEndpoints
             IFullDuplexRunEngine engine,
             CancellationToken ct) =>
         {
-            if (PeerDeviceEndpoints.IsObserverPeerRequest(httpContext))
-            {
-                return PeerDeviceEndpoints.Problem(
-                    httpContext,
-                    StatusCodes.Status403Forbidden,
-                    PeerErrorCodes.PolicyDenied,
-                    "Observer peer role is not permitted to decide permission requests.");
-            }
             if (input is null) return Results.BadRequest(new { code = "invalid_request", message = "A decision body is required." });
             var (deciderDeviceId, deciderDeviceName) = await ResolveDeciderDeviceAsync(httpContext, ct).ConfigureAwait(false);
             var resolution = await authorization.DecidePermissionAsync(new PermissionDecisionCommand(
@@ -244,22 +236,12 @@ public static class GovernanceEndpoints
         await engine.EnqueueAsync(runId, cancellationToken).ConfigureAwait(false);
     }
 
-    private static async Task<(string DeviceId, string DeviceName)> ResolveDeciderDeviceAsync(
+    private static Task<(string DeviceId, string DeviceName)> ResolveDeciderDeviceAsync(
         HttpContext context,
         CancellationToken ct)
     {
-        var origin = PeerDeviceEndpoints.ResolveApprovalDeciderOrigin(context);
-        if (string.Equals(origin.DeviceId, "local", StringComparison.OrdinalIgnoreCase)
-            && string.IsNullOrWhiteSpace(context.Request.Headers[PeerDeviceEndpoints.PeerControllerNameHeader].FirstOrDefault())
-            && context.RequestServices.GetService<IPeerIdentityService>() is { } peerIdentity)
-        {
-            var local = await peerIdentity.EnsureLocalIdentityAsync(ct).ConfigureAwait(false);
-            if (!string.IsNullOrWhiteSpace(local.DisplayName))
-            {
-                return ("local", local.DisplayName);
-            }
-        }
-        return origin;
+        var name = Environment.MachineName?.Trim() is { Length: > 0 } machine ? machine : "local";
+        return Task.FromResult(("local", name));
     }
 
     private static object ToResolutionBody(PermissionResolution resolution) => new

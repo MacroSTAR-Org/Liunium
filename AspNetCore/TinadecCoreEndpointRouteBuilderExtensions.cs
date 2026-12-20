@@ -1,4 +1,3 @@
-using TinadecCore.AspNetCore.Auth;
 using TinadecCore.AspNetCore.Endpoints;
 
 namespace TinadecCore.AspNetCore;
@@ -18,12 +17,9 @@ public static class TinadecCoreEndpointRouteBuilderExtensions
         endpoints.MapStorageEndpoints();
         endpoints.MapAttachmentEndpoints();
         endpoints.MapDmaeaEndpoints();
-        endpoints.MapLiveExplainerEndpoints();
         endpoints.MapSessionPlanEndpoints();
-        endpoints.MapSpatialBoardEndpoints();
         endpoints.MapCorrectionEndpoints();
         endpoints.MapAgentConfigurationEndpoints();
-        endpoints.MapCompanionEndpoints();
         endpoints.MapModelAgentControlEndpoints();
         endpoints.MapAgentPackEndpoints();
         endpoints.MapInteractionsEndpoints();
@@ -33,7 +29,6 @@ public static class TinadecCoreEndpointRouteBuilderExtensions
         endpoints.MapContextMemoryEndpoints();
         endpoints.MapContextDiagnosticsEndpoints();
         endpoints.MapEvolutionEndpoints();
-        endpoints.MapAgentEvaluationEndpoints();
         endpoints.MapRunReplayEndpoints();
         endpoints.MapWorkspaceSnapshotEndpoints();
         endpoints.MapUserToolActionEndpoints();
@@ -51,12 +46,7 @@ public static class TinadecCoreEndpointRouteBuilderExtensions
         endpoints.MapFilesystemBrowseEndpoints();
         endpoints.MapApprovalRuleEndpoints();
         endpoints.MapProjectOverviewEndpoints();
-        endpoints.MapProjectBoardEndpoints();
-        endpoints.MapUiPreferencesEndpoints();
-        endpoints.MapPeerDeviceEndpoints();
-        endpoints.MapPeerProviderProxyEndpoints();
         endpoints.MapStubEndpoints();
-        endpoints.MapAuthEndpoints();
         return endpoints;
     }
 }
