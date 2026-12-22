@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Liunium.Abstractions.Ports;
@@ -15,8 +16,35 @@ public sealed partial class TinaChatService
     private const int MaxWakeAttempts = 5;
     private static readonly TimeSpan WakeRetention = TimeSpan.FromDays(7);
     private static readonly TimeSpan TurnWindow = TimeSpan.FromHours(1);
+    private const int MaxInterpretationCacheEntries = 512;
+
+    // Idempotent per-(wakeId, sourceHash) cache for LLM intent interpretations so revision-conflict
+    // retries re-validate and persist without re-invoking the model on unchanged sources.
+    private readonly ConcurrentDictionary<(long WakeId, string SourceHash), TinaChatIntentContent> _wakeInterpretationCache = new();
 
     private sealed record WakeClaim(long Id, string Token);
+
+    private void CacheWakeInterpretation(long wakeId, string sourceHash, TinaChatIntentContent content)
+    {
+        if (_wakeInterpretationCache.Count >= MaxInterpretationCacheEntries)
+            _wakeInterpretationCache.Clear();
+        // Drop any stale sourceHash entries for the same wakeId when sources changed.
+        foreach (var existingKey in _wakeInterpretationCache.Keys)
+        {
+            if (existingKey.WakeId == wakeId && !string.Equals(existingKey.SourceHash, sourceHash, StringComparison.Ordinal))
+                _wakeInterpretationCache.TryRemove(existingKey, out _);
+        }
+        _wakeInterpretationCache[(wakeId, sourceHash)] = content;
+    }
+
+    private void ClearWakeInterpretationCache(long wakeId)
+    {
+        foreach (var existingKey in _wakeInterpretationCache.Keys)
+        {
+            if (existingKey.WakeId == wakeId)
+                _wakeInterpretationCache.TryRemove(existingKey, out _);
+        }
+    }
 
     private static bool IsActiveRunTeammateParticipant(ChatParticipant participant) =>
         participant.OrgRole == OrganizationRoles.Executor
@@ -278,17 +306,19 @@ public sealed partial class TinaChatService
         }
 
         var scope = await OwnerScopeAsync(wakeRow.TenantId, wakeRow.ParticipantId, ct);
-        var key = "wake:" + claim.Id.ToString() + ":" + Hash(sources)[..16];
+        var sourceHash = Hash(sources);
+        var key = "wake:" + claim.Id.ToString() + ":" + sourceHash[..16];
+        var cacheKey = (claim.Id, sourceHash);
         for (var attempt = 0; ; attempt++)
         {
             TinaChatGenerateIntentRequest request;
             await using (var db = await factory.CreateDbContextAsync(ct))
             {
-                var conversation = await db.Conversations.SingleOrDefaultAsync(x => x.Id == wakeRow.ConversationId && x.TenantId == scope.TenantId, ct)
+                var conversation = await db.Conversations.AsNoTracking().SingleOrDefaultAsync(x => x.Id == wakeRow.ConversationId && x.TenantId == scope.TenantId, ct)
                     ?? throw Missing();
-                var actor = await OwnedAsync(db, scope, wakeRow.ParticipantId, ct);
+                var actor = await OwnedReadOnlyAsync(db, scope, wakeRow.ParticipantId, ct);
                 RequireInterpreter(actor);
-                var member = await MemberAsync(db, conversation.Id, actor.Id, ct);
+                var member = await MemberReadOnlyAsync(db, conversation.Id, actor.Id, ct);
                 if (member.Status != "active") throw Forbidden("The woken participant is no longer an active member.");
                 var messages = await SourcesAsync(db, conversation, actor, sources, ct);
                 var audience = (await RecipientsAsync(db, scope, conversation, actor, null, messages, derived: true, ct))
@@ -297,12 +327,12 @@ public sealed partial class TinaChatService
             }
             try
             {
-                await GenerateIntentAsync(scope, wakeRow.ConversationId, request, ct);
+                await GenerateIntentAsync(scope, wakeRow.ConversationId, request, ct, wakeCacheKey: cacheKey);
                 break;
             }
-            catch (TinaChatException ex) when (ex.Code == "tina_chat_revision_conflict" && attempt < 2)
+            catch (TinaChatException ex) when (ex.Code == "tina_chat_revision_conflict" && attempt < 5)
             {
-                await Task.Delay(50 * (attempt + 1), ct);
+                await Task.Delay(25 * (attempt + 1), ct);
             }
         }
         await CompleteWakeAsync(claim, ct);
@@ -465,7 +495,7 @@ public sealed partial class TinaChatService
     private async Task<TenantContext> OwnerScopeAsync(Guid tenantId, Guid participantId, CancellationToken ct)
     {
         await using var db = await factory.CreateDbContextAsync(ct);
-        var participant = await ParticipantAsync(db, tenantId, participantId, ct);
+        var participant = await ParticipantReadOnlyAsync(db, tenantId, participantId, ct);
         if (!await identity.IsWorkspaceMemberAsync(participant.TenantId, participant.WorkspaceId, participant.OwnerPrincipalId, ct))
             throw Forbidden("The participant owner no longer holds an active workspace membership.");
         return new TenantContext(participant.TenantId, participant.WorkspaceId, participant.OwnerPrincipalId, "tina-chat-service");
@@ -474,6 +504,7 @@ public sealed partial class TinaChatService
     private async Task CompleteWakeAsync(WakeClaim claim, CancellationToken ct)
     {
         var now = DateTimeOffset.UtcNow;
+        ClearWakeInterpretationCache(claim.Id);
         await using var db = await factory.CreateDbContextAsync(ct);
         var row = await db.Wakes.SingleOrDefaultAsync(x => x.Id == claim.Id && x.Status == "running" && x.ClaimToken == claim.Token, ct);
         if (row is null) return;
@@ -520,6 +551,7 @@ public sealed partial class TinaChatService
     private async Task RequeueClaimAsync(WakeClaim claim, string note, bool terminal, CancellationToken ct, DateTimeOffset? availableAt = null)
     {
         var now = DateTimeOffset.UtcNow;
+        if (terminal) ClearWakeInterpretationCache(claim.Id);
         await using var db = await factory.CreateDbContextAsync(ct);
         var row = await db.Wakes.SingleOrDefaultAsync(x => x.Id == claim.Id && x.Status == "running" && x.ClaimToken == claim.Token, ct);
         if (row is null) return;

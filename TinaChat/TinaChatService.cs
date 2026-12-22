@@ -91,14 +91,19 @@ public sealed partial class TinaChatService(
         var term = Optional(query, "query", 256);
         // Organization members are session-scoped (search#1 of one session is nobody in another), so
         // they never appear in the workspace directory — not even to the principal that owns them.
-        var candidates = db.Participants.Where(x => x.TenantId == scope.TenantId && x.Status == "active" && x.OrganizationId == null
+        var candidates = db.Participants.AsNoTracking().Where(x => x.TenantId == scope.TenantId && x.Status == "active" && x.OrganizationId == null
             && (x.Discoverable || (x.OwnerPrincipalId == scope.PrincipalId && x.WorkspaceId == scope.WorkspaceId)));
         if (term is not null) candidates = candidates.Where(x => x.Handle.Contains(term) || x.DisplayName.Contains(term)
             || (x.JobTitle != null && x.JobTitle.Contains(term)));
         var rows = await candidates.OrderBy(x => x.Handle).Take(200).ToArrayAsync(ct);
-        var result = new List<TinaChatParticipantDto>();
+        if (rows.Length == 0) return [];
+        var crossWorkspaceIds = rows.Where(x => x.WorkspaceId != scope.WorkspaceId).Select(x => x.WorkspaceId).Distinct().ToArray();
+        var policies = crossWorkspaceIds.Length == 0
+            ? new Dictionary<Guid, ChatWorkspacePolicy>()
+            : await LoadPoliciesAsync(db, scope.TenantId, crossWorkspaceIds.Append(scope.WorkspaceId), ct);
+        var result = new List<TinaChatParticipantDto>(rows.Length);
         foreach (var row in rows)
-            if (await CanDiscoverAsync(db, scope, row, ct)) result.Add(ToDto(row));
+            if (CanDiscover(scope, row, policies)) result.Add(ToDto(row));
         return result.ToArray();
     }
 
@@ -106,7 +111,7 @@ public sealed partial class TinaChatService(
     {
         var scope = await ScopeAsync(ct);
         await using var db = await factory.CreateDbContextAsync(ct);
-        var row = await ParticipantAsync(db, scope.TenantId, id, ct);
+        var row = await ParticipantReadOnlyAsync(db, scope.TenantId, id, ct);
         if (!await CanDiscoverAsync(db, scope, row, ct)) throw Missing();
         return ToDto(row);
     }
@@ -135,11 +140,19 @@ public sealed partial class TinaChatService(
             ClientRequestId = key, RequestHash = hash
         };
         db.Conversations.Add(conversation);
+        var participants = await db.Participants.AsNoTracking()
+            .Where(x => x.TenantId == scope.TenantId && ids.Contains(x.Id))
+            .ToDictionaryAsync(x => x.Id, ct);
+        var workspaceIds = participants.Values.Select(p => p.WorkspaceId).Append(actor.WorkspaceId).Append(conversation.WorkspaceId).Distinct().ToArray();
+        var policies = workspaceIds.Length <= 1
+            ? new Dictionary<Guid, ChatWorkspacePolicy>()
+            : await LoadPoliciesAsync(db, scope.TenantId, workspaceIds, ct);
         foreach (var id in ids)
         {
-            var participant = await ParticipantAsync(db, scope.TenantId, id, ct);
-            if (participant.Status != "active" || !await CanDiscoverAsync(db, scope, participant, ct)) throw Missing();
-            await RequireCommunicationAsync(db, conversation, actor.WorkspaceId, participant.WorkspaceId, ct);
+            if (!participants.TryGetValue(id, out var participant)) throw Missing();
+            if (participant.Status != "active" || !CanDiscover(scope, participant, policies)) throw Missing();
+            if (!CanCommunicate(conversation, actor.WorkspaceId, participant.WorkspaceId, policies))
+                throw Forbidden("Cross-workspace communication must be enabled by the conversation and both workspaces.");
             db.Members.Add(new ChatMember
             {
                 ConversationId = conversation.Id, ParticipantId = id,
@@ -156,16 +169,21 @@ public sealed partial class TinaChatService(
     private async Task<TinaChatConversationDto[]> ListConversationsAsync(TenantContext scope, Guid actorId, CancellationToken ct)
     {
         await using var db = await factory.CreateDbContextAsync(ct);
-        var actor = await OwnedAsync(db, scope, actorId, ct);
-        var rows = await (from member in db.Members
-                          join conversation in db.Conversations on member.ConversationId equals conversation.Id
+        var actor = await OwnedReadOnlyAsync(db, scope, actorId, ct);
+        var rows = await (from member in db.Members.AsNoTracking()
+                          join conversation in db.Conversations.AsNoTracking() on member.ConversationId equals conversation.Id
                           where member.ParticipantId == actorId && conversation.TenantId == scope.TenantId
                               && (member.Status == "active" || member.Status == "invited")
                           orderby conversation.Title, conversation.Id
                           select new { Conversation = conversation, member.Status }).Take(200).ToArrayAsync(ct);
-        var result = new List<TinaChatConversationDto>();
+        if (rows.Length == 0) return [];
+        var crossWorkspaceIds = rows.Select(r => r.Conversation.WorkspaceId).Where(w => w != actor.WorkspaceId).Distinct().ToArray();
+        var policies = crossWorkspaceIds.Length == 0
+            ? new Dictionary<Guid, ChatWorkspacePolicy>()
+            : await LoadPoliciesAsync(db, scope.TenantId, crossWorkspaceIds.Append(actor.WorkspaceId), ct);
+        var result = new List<TinaChatConversationDto>(rows.Length);
         foreach (var row in rows)
-            if (await CanCommunicateAsync(db, row.Conversation, row.Conversation.WorkspaceId, actor.WorkspaceId, ct))
+            if (CanCommunicate(row.Conversation, row.Conversation.WorkspaceId, actor.WorkspaceId, policies))
                 result.Add(ToDto(row.Conversation, row.Status));
         return result.ToArray();
     }
@@ -174,7 +192,7 @@ public sealed partial class TinaChatService(
     {
         var scope = await ScopeAsync(ct);
         await using var db = await factory.CreateDbContextAsync(ct);
-        var (_, conversation, member) = await AccessAsync(db, scope, id, actorId, ct, allowInvitation: true);
+        var (_, conversation, member) = await AccessReadOnlyAsync(db, scope, id, actorId, ct, allowInvitation: true);
         return ToDto(conversation, member.Status);
     }
 
@@ -182,8 +200,8 @@ public sealed partial class TinaChatService(
     {
         var scope = await ScopeAsync(ct);
         await using var db = await factory.CreateDbContextAsync(ct);
-        await AccessAsync(db, scope, conversationId, actorId, ct);
-        return await db.Members.Where(x => x.ConversationId == conversationId && (x.Status == "active" || x.Status == "invited"))
+        await AccessReadOnlyAsync(db, scope, conversationId, actorId, ct);
+        return await db.Members.AsNoTracking().Where(x => x.ConversationId == conversationId && (x.Status == "active" || x.Status == "invited"))
             .OrderBy(x => x.ParticipantId).Select(x => new TinaChatMemberDto(x.ParticipantId, x.Role, x.Status, x.JoinedAfterSequence)).ToArrayAsync(ct);
     }
 
@@ -212,7 +230,7 @@ public sealed partial class TinaChatService(
                 if (target.Status != "active" || !await CanDiscoverAsync(db, scope, target, ct)) throw Missing();
                 await RequireCommunicationAsync(db, conversation, actor.WorkspaceId, target.WorkspaceId, ct);
                 if (member?.Status is "active" or "invited") throw Conflict("already_a_member", "Participant is already a member or invited.");
-                if (await db.Members.CountAsync(x => x.ConversationId == conversationId && (x.Status == "active" || x.Status == "invited"), ct) >= MaxMembers)
+                if (await db.Members.AsNoTracking().CountAsync(x => x.ConversationId == conversationId && (x.Status == "active" || x.Status == "invited"), ct) >= MaxMembers)
                     throw Conflict("member_limit", "The conversation has reached its member limit.");
                 if (member is null)
                 {
@@ -250,7 +268,7 @@ public sealed partial class TinaChatService(
     {
         var scope = await ScopeAsync(ct);
         await using var db = await factory.CreateDbContextAsync(ct);
-        return ToDto(await PolicyAsync(db, scope.TenantId, scope.WorkspaceId, ct));
+        return ToDto(await PolicyReadOnlyAsync(db, scope.TenantId, scope.WorkspaceId, ct));
     }
 
     public Task<TinaChatWorkspacePolicyDto> SetPolicyAsync(TinaChatWorkspacePolicyRequest request, CancellationToken ct = default) => WriteAsync(async (db, scope) =>
@@ -280,15 +298,17 @@ public sealed partial class TinaChatService(
         return scope;
     }
 
-    private async Task<T> WriteAsync<T>(Func<TinaChatDbContext, TenantContext, Task<T>> action, CancellationToken ct)
-        => await WriteAsync(await ScopeAsync(ct), action, ct);
+    private async Task<T> WriteAsync<T>(Func<TinaChatDbContext, TenantContext, Task<T>> action, CancellationToken ct,
+        IsolationLevel isolationLevel = IsolationLevel.Serializable)
+        => await WriteAsync(await ScopeAsync(ct), action, ct, isolationLevel);
 
     /// <summary>
     /// Overload for callers that already carry a verified scope. The background wake path uses the
     /// participant owner's own identity from the durable row instead of the ambient request principal,
     /// so no turn is ever attributed to whoever happened to make the last HTTP call.
     /// </summary>
-    private async Task<T> WriteAsync<T>(TenantContext scope, Func<TinaChatDbContext, TenantContext, Task<T>> action, CancellationToken ct)
+    private async Task<T> WriteAsync<T>(TenantContext scope, Func<TinaChatDbContext, TenantContext, Task<T>> action, CancellationToken ct,
+        IsolationLevel isolationLevel = IsolationLevel.Serializable)
     {
         // The database, not a process-local lock, serializes audience/policy/sequence updates.
         // A retry rereads the entire authorization decision and the idempotency record.
@@ -297,7 +317,7 @@ public sealed partial class TinaChatService(
             try
             {
                 await using var db = await factory.CreateDbContextAsync(ct);
-                await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+                await using var transaction = await db.Database.BeginTransactionAsync(isolationLevel, ct);
                 var result = await action(db, scope);
                 await db.SaveChangesAsync(ct);
                 await transaction.CommitAsync(ct);
@@ -313,17 +333,35 @@ public sealed partial class TinaChatService(
     private static async Task<ChatParticipant> ParticipantAsync(TinaChatDbContext db, Guid tenantId, Guid id, CancellationToken ct) =>
         await db.Participants.SingleOrDefaultAsync(x => x.Id == id && x.TenantId == tenantId, ct) ?? throw Missing();
 
+    private static async Task<ChatParticipant> ParticipantReadOnlyAsync(TinaChatDbContext db, Guid tenantId, Guid id, CancellationToken ct) =>
+        await db.Participants.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.TenantId == tenantId, ct) ?? throw Missing();
+
     private static async Task<ChatParticipant> OwnedAsync(TinaChatDbContext db, TenantContext scope, Guid id, CancellationToken ct, bool includeInactive = false)
     {
         var actor = await ParticipantAsync(db, scope.TenantId, id, ct);
+        ValidateOwnership(scope, actor, includeInactive);
+        return actor;
+    }
+
+    private static async Task<ChatParticipant> OwnedReadOnlyAsync(TinaChatDbContext db, TenantContext scope, Guid id, CancellationToken ct, bool includeInactive = false)
+    {
+        var actor = await ParticipantReadOnlyAsync(db, scope.TenantId, id, ct);
+        ValidateOwnership(scope, actor, includeInactive);
+        return actor;
+    }
+
+    private static void ValidateOwnership(TenantContext scope, ChatParticipant actor, bool includeInactive)
+    {
         if (actor.WorkspaceId != scope.WorkspaceId || actor.OwnerPrincipalId != scope.PrincipalId)
             throw Forbidden("The authenticated principal does not control this participant.");
         if (!includeInactive && actor.Status != "active") throw Forbidden("The participant is archived.");
-        return actor;
     }
 
     private static async Task<ChatMember> MemberAsync(TinaChatDbContext db, Guid conversationId, Guid actorId, CancellationToken ct) =>
         await db.Members.SingleOrDefaultAsync(x => x.ConversationId == conversationId && x.ParticipantId == actorId, ct) ?? throw Missing();
+
+    private static async Task<ChatMember> MemberReadOnlyAsync(TinaChatDbContext db, Guid conversationId, Guid actorId, CancellationToken ct) =>
+        await db.Members.AsNoTracking().SingleOrDefaultAsync(x => x.ConversationId == conversationId && x.ParticipantId == actorId, ct) ?? throw Missing();
 
     private async Task<(ChatParticipant Actor, ChatConversation Conversation, ChatMember Member)> AccessAsync(
         TinaChatDbContext db, TenantContext scope, Guid conversationId, Guid actorId, CancellationToken ct, bool allowInvitation = false)
@@ -336,27 +374,75 @@ public sealed partial class TinaChatService(
         return (actor, conversation, member);
     }
 
-    private static async Task<ChatWorkspacePolicy> PolicyAsync(TinaChatDbContext db, Guid tenantId, Guid workspaceId, CancellationToken ct) =>
-        await db.Policies.SingleOrDefaultAsync(x => x.TenantId == tenantId && x.WorkspaceId == workspaceId, ct)
+    private async Task<(ChatParticipant Actor, ChatConversation Conversation, ChatMember Member)> AccessReadOnlyAsync(
+        TinaChatDbContext db, TenantContext scope, Guid conversationId, Guid actorId, CancellationToken ct, bool allowInvitation = false)
+    {
+        var actor = await OwnedReadOnlyAsync(db, scope, actorId, ct);
+        var conversation = await db.Conversations.AsNoTracking().SingleOrDefaultAsync(x => x.Id == conversationId && x.TenantId == scope.TenantId, ct) ?? throw Missing();
+        var member = await MemberReadOnlyAsync(db, conversationId, actorId, ct);
+        if (member.Status != "active" && !(allowInvitation && member.Status == "invited")) throw Forbidden("Active conversation membership is required.");
+        await RequireCommunicationAsync(db, conversation, conversation.WorkspaceId, actor.WorkspaceId, ct);
+        return (actor, conversation, member);
+    }
+
+    private static async Task<ChatWorkspacePolicy> PolicyReadOnlyAsync(TinaChatDbContext db, Guid tenantId, Guid workspaceId, CancellationToken ct) =>
+        await db.Policies.AsNoTracking().SingleOrDefaultAsync(x => x.TenantId == tenantId && x.WorkspaceId == workspaceId, ct)
         ?? new ChatWorkspacePolicy { TenantId = tenantId, WorkspaceId = workspaceId };
+
+    private static async Task<Dictionary<Guid, ChatWorkspacePolicy>> LoadPoliciesAsync(
+        TinaChatDbContext db, Guid tenantId, IEnumerable<Guid> workspaceIds, CancellationToken ct)
+    {
+        var distinct = workspaceIds.Distinct().ToArray();
+        if (distinct.Length == 0) return [];
+        return await db.Policies.AsNoTracking()
+            .Where(x => x.TenantId == tenantId && distinct.Contains(x.WorkspaceId))
+            .ToDictionaryAsync(x => x.WorkspaceId, ct);
+    }
+
+    private static ChatWorkspacePolicy PolicyFromCache(
+        Guid tenantId, Guid workspaceId, IReadOnlyDictionary<Guid, ChatWorkspacePolicy> policies) =>
+        policies.TryGetValue(workspaceId, out var policy)
+            ? policy
+            : new ChatWorkspacePolicy { TenantId = tenantId, WorkspaceId = workspaceId };
+
+    private static bool CanDiscover(TenantContext scope, ChatParticipant participant, IReadOnlyDictionary<Guid, ChatWorkspacePolicy> policies)
+    {
+        if (participant.WorkspaceId == scope.WorkspaceId && participant.OwnerPrincipalId == scope.PrincipalId) return true;
+        if (participant.Status != "active" || !participant.Discoverable) return false;
+        if (participant.WorkspaceId == scope.WorkspaceId) return true;
+        return PolicyFromCache(scope.TenantId, scope.WorkspaceId, policies).AllowCrossWorkspaceDiscovery
+            && PolicyFromCache(scope.TenantId, participant.WorkspaceId, policies).AllowCrossWorkspaceDiscovery;
+    }
 
     private static async Task<bool> CanDiscoverAsync(TinaChatDbContext db, TenantContext scope, ChatParticipant participant, CancellationToken ct)
     {
         if (participant.WorkspaceId == scope.WorkspaceId && participant.OwnerPrincipalId == scope.PrincipalId) return true;
         if (participant.Status != "active" || !participant.Discoverable) return false;
         if (participant.WorkspaceId == scope.WorkspaceId) return true;
-        return (await PolicyAsync(db, scope.TenantId, scope.WorkspaceId, ct)).AllowCrossWorkspaceDiscovery
-            && (await PolicyAsync(db, scope.TenantId, participant.WorkspaceId, ct)).AllowCrossWorkspaceDiscovery;
+        var policies = await LoadPoliciesAsync(db, scope.TenantId, [scope.WorkspaceId, participant.WorkspaceId], ct);
+        return CanDiscover(scope, participant, policies);
+    }
+
+    private static bool CanCommunicate(
+        ChatConversation conversation, Guid sourceWorkspaceId, Guid targetWorkspaceId,
+        IReadOnlyDictionary<Guid, ChatWorkspacePolicy> policies)
+    {
+        if (conversation.WorkspaceId == sourceWorkspaceId && sourceWorkspaceId == targetWorkspaceId) return true;
+        if (!conversation.AllowCrossWorkspace) return false;
+        if (!PolicyFromCache(conversation.TenantId, conversation.WorkspaceId, policies).AllowCrossWorkspaceMessaging) return false;
+        if (sourceWorkspaceId != conversation.WorkspaceId
+            && !PolicyFromCache(conversation.TenantId, sourceWorkspaceId, policies).AllowCrossWorkspaceMessaging) return false;
+        if (targetWorkspaceId != conversation.WorkspaceId && targetWorkspaceId != sourceWorkspaceId
+            && !PolicyFromCache(conversation.TenantId, targetWorkspaceId, policies).AllowCrossWorkspaceMessaging) return false;
+        return true;
     }
 
     private static async Task<bool> CanCommunicateAsync(TinaChatDbContext db, ChatConversation conversation, Guid sourceWorkspaceId, Guid targetWorkspaceId, CancellationToken ct)
     {
-        var workspaces = new[] { conversation.WorkspaceId, sourceWorkspaceId, targetWorkspaceId }.Distinct().ToArray();
-        if (workspaces.Length == 1) return true;
+        if (conversation.WorkspaceId == sourceWorkspaceId && sourceWorkspaceId == targetWorkspaceId) return true;
         if (!conversation.AllowCrossWorkspace) return false;
-        foreach (var workspace in workspaces)
-            if (!(await PolicyAsync(db, conversation.TenantId, workspace, ct)).AllowCrossWorkspaceMessaging) return false;
-        return true;
+        var policies = await LoadPoliciesAsync(db, conversation.TenantId, [conversation.WorkspaceId, sourceWorkspaceId, targetWorkspaceId], ct);
+        return CanCommunicate(conversation, sourceWorkspaceId, targetWorkspaceId, policies);
     }
 
     private static async Task RequireCommunicationAsync(TinaChatDbContext db, ChatConversation conversation, Guid source, Guid target, CancellationToken ct)
