@@ -42,14 +42,13 @@ Practical guide for connecting **Layer 2** (external tool hosts / MCP servers / 
 ```bash
 BASE="http://127.0.0.1:48731"
 
-# 1. Start Liunium with the 10-role expert pack
+# 1. Start Liunium (pass TinadecAgent__BootstrapPackPath to load your own AgentPack JSON)
 mkdir -p /tmp/liunium-demo
 ASPNETCORE_URLS="$BASE" \
 TinadecPersistence__Enabled="true" \
 TinadecPersistence__Provider="Sqlite" \
 TinadecPersistence__DataRoot="/tmp/liunium-demo" \
 TinadecPersistence__Sqlite__DatabasePath="/tmp/liunium-demo/liunium.db" \
-TinadecAgent__BootstrapPackPath="$PWD/Configuration/experts-agent-pack.json" \
 dotnet Api/bin/Release/net11.0/Liunium.Api.dll &
 
 # 2. Verify health
@@ -90,8 +89,6 @@ curl -s -X POST "$BASE/api/v1/projects" \
   -d '{"name":"demo-project","path":"/tmp/liunium-demo/workspace"}' | jq .
 ```
 
-For the full `TinaChat` wish-planning → `409 intent_requires_clarification` → clarified handoff to `experts-core` flow, see the executable reference test `WishPlanner_BlockingBriefRejected_AcceptedBriefHandsOffToExpertsCore` in `tests/Liunium.Api.Tests/LiuniumV010EndToEndTests.cs`.
-
 ---
 
 ## 3. External Tool Host / MCP Server Contract (Layer 2)
@@ -119,27 +116,7 @@ Register HTTP (Streamable HTTP) or SSE MCP servers via `tool_mcp_resources`. Hea
 
 ---
 
-## 4. Switching Between `experts-core` and `experts-full`
-
-`Configuration/experts-agent-pack.json` ships two published modes:
-
-| Mode Slug | Active Roster | Default Use Case |
-|-----------|--------------|------------------|
-| `experts-core` (default) | `wish-planner` → `coordinator` → `designer`, `coder`, `reviewer` (5 roles) | Everyday feature delivery with cross-review |
-| `experts-full` | `wish-planner` → `coordinator` → `researcher`, `architect`, `designer`, `coder`, `refactorer`, `integrator`, `reviewer`, `doc-writer` (10 roles) | Complex refactors, architecture design, multi-worktree integration, docs |
-
-To switch, bind a session to the published `mode_version_id` of `experts-full` (or update workspace defaults).
-
-**`ModelRoutePurpose` mapping:** See `Configuration/model-routes.experts.example.json`. Key best practices:
-- Configure **at least 2 candidates** for critical routes (`experts-planning`, `experts-orchestration`, `experts-coding`) so `ModelHealthRegistry` can fail over automatically on `rate_limited` / `provider_server_error` and cool down the unhealthy candidate.
-- Point `experts-review` to a **different model family or provider** than `experts-coding` for independent cross-review.
-- Enable `supports_image_input: true` on `experts-vision` (`designer`) if passing UI screenshots.
-
-> **Note on `wish-planner`:** Uses `tool_scope: []` by default for server-driven `TinaChat` flows. If a downstream host wants `wish-planner` to proactively send chat messages or propose briefs inside a session tool loop, explicitly grant the relevant `tina_chat_*` virtual tools.
-
----
-
-## 5. Preserved Compatibility Names & Future Breaking-Change Candidates
+## 4. Preserved Compatibility Names & Future Breaking-Change Candidates
 
 To keep `v0.1.0` non-breaking for existing hosts and migrations, the following names are intentionally preserved:
 

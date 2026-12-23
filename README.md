@@ -33,11 +33,9 @@ Slimmed from `main` (`285bcf2`) — **net reduction of ~68,464 lines** before ad
   - `AcpServer`, `VectorStore`, `Storage.Migrations.PostgreSql` (configuring PostgreSQL now fails fast with a clear `NotSupportedException`)
   - `Peers`, `Companion`, `Exploration`, `ProjectBoard`, `SpatialBoard`, `LiveExplainer`
   - `Auth` / OIDC, `AgentEvaluation*`, `UiPreferencesService`
-  - `Skills` remote market / APM / CLI discovery
+  - `Skills` remote market / APM git fetch (`git_url` / `MarketFetch` / `SkillGitRepositorySource`; local `external-cli` discover/import is restored)
   - Dead leftovers: `LiveExplainerModelSlot`, `PeerProxy` resolver branches, unused `IMarketInstallService`
 - **Added in `v0.1.0`:**
-  - `Configuration/experts-agent-pack.json` — 10-role general expert pack (`experts-core` 5-role default + `experts-full` 10-role roster)
-  - `Configuration/model-routes.experts.example.json` — placeholder mapping for all 10 `ModelRoutePurpose` slots
   - Local mock closed-loop E2E tests (`tests/Liunium.Api.Tests/LiuniumV010EndToEndTests.cs`)
 
 > **Compatibility note:** Lowercase `tinadec` protocol headers, tool IDs, database table names, migration IDs, and public extension names (`AddTinadecCore` / `MapTinadecCore`) are intentionally preserved for backward compatibility in `v0.1.0`.
@@ -65,7 +63,7 @@ dotnet test tests/Liunium.Harness.Tests/Liunium.Harness.Tests.csproj -c Release 
 dotnet test tests/Liunium.Api.Tests/Liunium.Api.Tests.csproj -c Release --no-build
 ```
 
-### 2. Run Standalone API Server (with the 10-Role Expert Pack)
+### 2. Run Standalone API Server
 
 ```bash
 mkdir -p /tmp/liunium-data
@@ -74,7 +72,6 @@ TinadecPersistence__Enabled="true" \
 TinadecPersistence__Provider="Sqlite" \
 TinadecPersistence__DataRoot="/tmp/liunium-data" \
 TinadecPersistence__Sqlite__DatabasePath="/tmp/liunium-data/liunium.db" \
-TinadecAgent__BootstrapPackPath="$PWD/Configuration/experts-agent-pack.json" \
 dotnet Api/bin/Release/net11.0/Liunium.Api.dll
 ```
 
@@ -94,7 +91,7 @@ dotnet pack Liunium.slnx -c Release --no-build
 
 Primary public entry packages: `Liunium.Contracts`, `Liunium.Abstractions`, `Liunium.Runtime`, `Liunium.AspNetCore`.
 
-For full HTTP/SSE API tables, copy-paste walkthroughs, MCP/tool-host contracts, and expert-pack routing guidance, see [docs/integration-guide.md](docs/integration-guide.md).
+For full HTTP/SSE API tables, copy-paste walkthroughs, and MCP/tool-host contracts, see [docs/integration-guide.md](docs/integration-guide.md).
 
 ---
 

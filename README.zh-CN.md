@@ -33,12 +33,10 @@ Liunium 是从 [TinadecCore](https://github.com/Tinadec/TinadecCore) 裁剪重�
   - `AcpServer`、`VectorStore`、`Storage.Migrations.PostgreSql`（若误配 PostgreSQL 会直接抛出清晰的 `NotSupportedException`）
   - `Peers`、`Companion`、`Exploration`、`ProjectBoard`、`SpatialBoard`、`LiveExplainer`
   - `Auth` / OIDC、`AgentEvaluation*`、`UiPreferencesService`
-  - `Skills` 远程市场 / APM / CLI 发现
+  - `Skills` 远程市场 / Git 抓取（`git_url` / `MarketFetch` / `SkillGitRepositorySource`；本地 `external-cli` 发现与导入已恢复）
   - 僵尸残留：`LiveExplainerModelSlot`、`PeerProxy` 死分支、零消费的 `IMarketInstallService`
 - **`v0.1.0` 新增：**
-  - `Configuration/experts-agent-pack.json` —— 10 人通用专家包（默认 `experts-core` 5 人班底 + `experts-full` 10 人全量班底）
-  - `Configuration/model-routes.experts.example.json` —— 10 个 `ModelRoutePurpose` 槽位映射占位模板
-  - 4 条零外部 Key 本地 Mock 闭环 E2E 测试（`tests/Liunium.Api.Tests/LiuniumV010EndToEndTests.cs`）
+  - 2 条零外部 Key 本地 Mock 闭环 E2E 测试（`tests/Liunium.Api.Tests/LiuniumV010EndToEndTests.cs`）
 
 > **兼容说明：** `v0.1.0` 刻意保留小写 `tinadec` 协议头、工具名、表名、迁移 ID 及公开扩展方法名（`AddTinadecCore` / `MapTinadecCore`），以确保与下游兼容。
 
@@ -65,7 +63,7 @@ dotnet test tests/Liunium.Harness.Tests/Liunium.Harness.Tests.csproj -c Release 
 dotnet test tests/Liunium.Api.Tests/Liunium.Api.Tests.csproj -c Release --no-build
 ```
 
-### 2. 独立启动（自动加载 10 人专家包）
+### 2. 独立启动
 
 ```bash
 mkdir -p /tmp/liunium-data
@@ -74,7 +72,6 @@ TinadecPersistence__Enabled="true" \
 TinadecPersistence__Provider="Sqlite" \
 TinadecPersistence__DataRoot="/tmp/liunium-data" \
 TinadecPersistence__Sqlite__DatabasePath="/tmp/liunium-data/liunium.db" \
-TinadecAgent__BootstrapPackPath="$PWD/Configuration/experts-agent-pack.json" \
 dotnet Api/bin/Release/net11.0/Liunium.Api.dll
 ```
 
@@ -94,7 +91,7 @@ dotnet pack Liunium.slnx -c Release --no-build
 
 核心公开入口包：`Liunium.Contracts`、`Liunium.Abstractions`、`Liunium.Runtime`、`Liunium.AspNetCore`。
 
-完整接口表、可复制执行的 curl 演练、外部工具宿主/MCP 接入契约与专家包配置建议见 [docs/integration-guide.md](docs/integration-guide.md)。
+完整接口表、可复制执行的 curl 演练与外部工具宿主/MCP 接入契约见 [docs/integration-guide.md](docs/integration-guide.md)。
 
 ---
 

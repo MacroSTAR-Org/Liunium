@@ -22,11 +22,11 @@ internal sealed class TinaChatIdentityBoundary(
     private async Task<bool> MembershipAsync(Guid tenantId, Guid workspaceId, Guid principalId, bool administrator, CancellationToken ct)
     {
         await using var db = await tenants.CreateDbContextAsync(ct);
-        return await (from membership in db.WorkspaceMemberships
-                      join workspace in db.Workspaces on membership.WorkspaceId equals workspace.Id
-                      join principal in db.Principals on membership.PrincipalId equals principal.Id
-                      join tenantMember in db.TenantMemberships on new { workspace.TenantId, membership.PrincipalId } equals new { tenantMember.TenantId, tenantMember.PrincipalId }
-                      join organization in db.Tenants on workspace.TenantId equals organization.Id
+        return await (from membership in db.WorkspaceMemberships.AsNoTracking()
+                      join workspace in db.Workspaces.AsNoTracking() on membership.WorkspaceId equals workspace.Id
+                      join principal in db.Principals.AsNoTracking() on membership.PrincipalId equals principal.Id
+                      join tenantMember in db.TenantMemberships.AsNoTracking() on new { workspace.TenantId, membership.PrincipalId } equals new { tenantMember.TenantId, tenantMember.PrincipalId }
+                      join organization in db.Tenants.AsNoTracking() on workspace.TenantId equals organization.Id
                       where workspace.Id == workspaceId && workspace.TenantId == tenantId && membership.PrincipalId == principalId
                           && membership.Status == "active" && workspace.Status == "active" && workspace.DeletedAt == null
                           && principal.Status == "active" && tenantMember.Status == "active" && organization.Status == "active" && organization.DeletedAt == null
@@ -39,11 +39,11 @@ internal sealed class TinaChatIdentityBoundary(
         if (!ReferenceEquals(agents, globalConfiguration.Factory))
         {
             await using var global = await globalConfiguration.Factory.CreateDbContextAsync(ct);
-            if (await global.AgentDefinitions.AnyAsync(x => x.Id == definitionId && x.TenantId == tenantId && x.WorkspaceId == workspaceId
+            if (await global.AgentDefinitions.AsNoTracking().AnyAsync(x => x.Id == definitionId && x.TenantId == tenantId && x.WorkspaceId == workspaceId
                 && x.Enabled && x.ArchivedAt == null, ct)) return true;
         }
         await using var db = await agents.CreateDbContextAsync(ct);
-        return await db.AgentDefinitions.AnyAsync(x => x.Id == definitionId && x.TenantId == tenantId && x.WorkspaceId == workspaceId
+        return await db.AgentDefinitions.AsNoTracking().AnyAsync(x => x.Id == definitionId && x.TenantId == tenantId && x.WorkspaceId == workspaceId
             && x.Enabled && x.ArchivedAt == null, ct);
     }
 

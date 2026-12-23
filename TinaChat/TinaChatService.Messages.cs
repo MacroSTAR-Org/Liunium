@@ -26,8 +26,14 @@ public sealed partial class TinaChatService
         var sources = Ids(request.SourceMessageIds ?? [], "source_message_ids")
             .Concat(request.ReplyToMessageId is { } reply ? new[] { reply } : []).Distinct().Order().ToArray();
         var audience = request.AudienceParticipantIds is null ? null : Ids(request.AudienceParticipantIds, "audience_participant_ids");
+        var explicitMentions = request.MentionParticipantIds is null ? null : Ids(request.MentionParticipantIds, "mention_participant_ids");
+        var externalMessageId = Optional(request.ExternalMessageId, "external_message_id", 256);
+        var externalProvider = Optional(request.ExternalProvider, "external_provider", 64);
+        var externalChannelKey = Optional(request.ExternalChannelKey, "external_channel_key", 256);
         if (request.Sensitivity is not ("normal" or "confidential")) throw Invalid("Sensitivity must be normal or confidential.");
-        var hash = Hash(new { request.Content, sources, audience, request.ReplyToMessageId, request.Sensitivity, request.AllowDerivedSharing });
+        var hash = explicitMentions is null && externalMessageId is null && externalProvider is null && externalChannelKey is null
+            ? Hash(new { request.Content, sources, audience, request.ReplyToMessageId, request.Sensitivity, request.AllowDerivedSharing })
+            : Hash(new { request.Content, sources, audience, request.ReplyToMessageId, request.Sensitivity, request.AllowDerivedSharing, explicitMentions, externalMessageId, externalProvider, externalChannelKey });
         var existing = await db.Messages.AsNoTracking().SingleOrDefaultAsync(x => x.ConversationId == conversationId && x.SenderId == actor.Id && x.ClientMessageId == key, ct);
         if (existing is not null)
         {
@@ -41,7 +47,9 @@ public sealed partial class TinaChatService
         if (sensitivity == "confidential" && recipients.Any(x => x.WorkspaceId != actor.WorkspaceId))
             throw Forbidden("Confidential content cannot cross workspace boundaries.");
         var row = await AppendMessageAsync(db, conversation, actor, request.Content, key, hash, "message", sensitivity,
-            request.AllowDerivedSharing, request.ReplyToMessageId, sources, recipients, ct, rawClientMessageId: rawClientId);
+            request.AllowDerivedSharing, request.ReplyToMessageId, sources, recipients, ct,
+            rawClientMessageId: rawClientId, explicitMentionIds: explicitMentions,
+            externalMessageId: externalMessageId, externalProvider: externalProvider, externalChannelKey: externalChannelKey);
         return await ToMessageAsync(db, conversation, actor, row, ct, sources);
     }
 
@@ -235,7 +243,9 @@ public sealed partial class TinaChatService
 
     private async Task<ChatMessage> AppendMessageAsync(TinaChatDbContext db, ChatConversation conversation, ChatParticipant actor,
         string body, string key, string requestHash, string kind, string sensitivity, bool allowDerivedSharing,
-        Guid? replyTo, Guid[] sources, ChatParticipant[] recipients, CancellationToken ct, string? rawClientMessageId = null)
+        Guid? replyTo, Guid[] sources, ChatParticipant[] recipients, CancellationToken ct,
+        string? rawClientMessageId = null, Guid[]? explicitMentionIds = null, string? externalMessageId = null,
+        string? externalProvider = null, string? externalChannelKey = null)
     {
         await using var stream = new MemoryStream(Encoding.UTF8.GetBytes(body));
         var stored = await content.PutAsync(new ContentWriteRequest(conversation.TenantId, conversation.WorkspaceId, "tina-chat-message", "text/plain; charset=utf-8", stream), ct);
@@ -248,7 +258,8 @@ public sealed partial class TinaChatService
             Kind = kind, ClientMessageId = key, RequestHash = requestHash,
             ContentReference = stored.Value, ContentHash = stored.Sha256, ContentLength = stored.Length,
             Sensitivity = sensitivity, AllowDerivedSharing = allowDerivedSharing, ReplyToMessageId = replyTo,
-            SourceMessageIdsJson = JsonSerializer.Serialize(sources, Json), CreatedAt = DateTimeOffset.UtcNow
+            SourceMessageIdsJson = JsonSerializer.Serialize(sources, Json), CreatedAt = DateTimeOffset.UtcNow,
+            ExternalMessageId = externalMessageId, ExternalProvider = externalProvider, ExternalChannelKey = externalChannelKey
         };
         db.Messages.Add(row);
         var audienceRows = new List<ChatAudience>(recipients.Length);
@@ -263,7 +274,8 @@ public sealed partial class TinaChatService
             audienceRows.Add(audience);
             db.Audiences.Add(audience);
         }
-        await EnqueueWakesAsync(db, conversation, actor, row, recipients, audienceRows, ct, rawClientMessageId);
+        await EnqueueWakesAsync(db, conversation, actor, row, recipients, audienceRows, ct,
+            rawClientMessageId: rawClientMessageId, messageBody: body, explicitMentionIds: explicitMentionIds);
         return row;
     }
 
@@ -515,7 +527,7 @@ public sealed partial class TinaChatService
         return new TinaChatMessageDto(row.Id, row.ConversationId, row.SenderId, row.SenderKind, row.Sequence, row.Kind,
             await ReadBodyAsync(row, ct), row.Sensitivity, row.AllowDerivedSharing,
             row.ReplyToMessageId is { } reply && visibleSources.Contains(reply) ? reply : null,
-            visibleSources.ToArray(), row.CreatedAt);
+            visibleSources.ToArray(), row.CreatedAt, row.ExternalMessageId, row.ExternalProvider, row.ExternalChannelKey);
     }
 
     private static void ValidatePage(long cursor, int limit)

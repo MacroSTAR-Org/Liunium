@@ -744,12 +744,12 @@ public sealed class ToolSkillResourceService(
             {
                 if (string.IsNullOrWhiteSpace(request.Name) || string.IsNullOrWhiteSpace(request.Content))
                     throw new ToolSettingsException("invalid_skill", "inline install requires name and content.");
-                var name = SkillPackageHelpers.NormalizeSkillName(request.Name);
+                var name = ExternalCliDiscoveryService.NormalizeSkillName(request.Name);
                 var existing = request.Overwrite
                     ? (await ListAsync(request.ProjectId, includeBuiltins: false, cancellationToken)).Skills
                         .FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase) && string.Equals(x.Scope, scope, StringComparison.OrdinalIgnoreCase))
                     : null;
-                var content = SkillPackageHelpers.EnsureSkillFrontmatter(request.Content, name, null);
+                var content = ExternalCliDiscoveryService.EnsureSkillFrontmatter(request.Content, name, null);
                 var unicodeScan = UnicodeSafetyScanner.ScanBase64Package(content, request.Files);
                 var contentHash = UnicodeSafetyScanner.Sha256Hex(content);
                 var packageHash = UnicodeSafetyScanner.ComputePackageHash(content, request.Files);
@@ -793,15 +793,15 @@ public sealed class ToolSkillResourceService(
                 var rawName = string.IsNullOrWhiteSpace(request.Name)
                     ? Path.GetFileName(Path.GetFullPath(localPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar))
                     : request.Name;
-                var name = SkillPackageHelpers.NormalizeSkillName(rawName);
+                var name = ExternalCliDiscoveryService.NormalizeSkillName(rawName);
                 var existing = request.Overwrite
                     ? (await ListAsync(request.ProjectId, includeBuiltins: false, cancellationToken)).Skills
                         .FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase) && string.Equals(x.Scope, scope, StringComparison.OrdinalIgnoreCase))
                     : null;
 
                 var rawContent = await File.ReadAllTextAsync(skillMdPath, Encoding.UTF8, cancellationToken);
-                var content = SkillPackageHelpers.EnsureSkillFrontmatter(rawContent, name, null);
-                var files = SkillPackageHelpers.ReadSkillAssets(localPath);
+                var content = ExternalCliDiscoveryService.EnsureSkillFrontmatter(rawContent, name, null);
+                var files = ExternalCliDiscoveryService.ReadSkillAssets(localPath);
                 var unicodeScan = UnicodeSafetyScanner.ScanBase64Package(content, files);
                 var contentHash = UnicodeSafetyScanner.Sha256Hex(content);
                 var packageHash = UnicodeSafetyScanner.ComputePackageHash(content, files);
@@ -832,10 +832,45 @@ public sealed class ToolSkillResourceService(
                 };
             }
             case "git_url":
+                throw new ToolSettingsException("remote_install_disabled", "Skill source_type 'git_url' is disabled in Liunium because MarketFetch/SkillGitRepositorySource are excluded from the standalone kernel.");
             case "external_cli_import":
-                throw new ToolSettingsException("remote_install_disabled", $"Skill source_type '{sourceType}' has been removed from Liunium. Use 'inline' or 'local_dir'.");
+            {
+                var discovery = services.GetRequiredService<IExternalCliDiscoveryService>();
+                var itemIds = request.ItemIds;
+                if (itemIds is null || itemIds.Count == 0)
+                {
+                    var found = await discovery.DiscoverAsync(request.ProjectId, request.Ecosystems, cancellationToken);
+                    itemIds = found.Items.Select(x => x.ItemId).ToArray();
+                }
+                if (itemIds.Count == 0)
+                {
+                    return new ToolSkillInstallResultDto { SourceType = sourceType };
+                }
+                var imported = await discovery.ImportAsync(new ExternalCliImportRequestDto
+                {
+                    ItemIds = itemIds,
+                    ProjectId = request.ProjectId,
+                    Scope = scope,
+                    EnableStdioMcp = request.EnableStdioMcp ?? false,
+                    Overwrite = request.Overwrite,
+                    SecretValues = request.SecretValues,
+                    CustomAgentImporter = request.CustomAgentImporter,
+                }, cancellationToken);
+                return new ToolSkillInstallResultDto
+                {
+                    SourceType = sourceType,
+                    InstalledSkills = imported.InstalledSkills,
+                    InstalledMcpServers = imported.InstalledMcpServers,
+                    InstalledCommands = imported.InstalledCommands,
+                    ImportedAgents = imported.ImportedAgents,
+                    Skipped = imported.Skipped,
+                    HasHiddenUnicode = imported.HasHiddenUnicode,
+                    SecurityWarnings = imported.SecurityWarnings,
+                    SecretPlaceholders = imported.SecretPlaceholders,
+                };
+            }
             default:
-                throw new ToolSettingsException("invalid_request", "source_type must be inline or local_dir.");
+                throw new ToolSettingsException("invalid_request", "source_type must be inline, local_dir, or external_cli_import.");
         }
     }
 

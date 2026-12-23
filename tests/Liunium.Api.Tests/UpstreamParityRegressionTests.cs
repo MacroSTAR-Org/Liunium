@@ -1,30 +1,38 @@
 using System.Collections.Concurrent;
 using System.Data.Common;
+using System.Net;
+using System.Net.Http.Json;
 using System.Reflection;
 using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Liunium.Abstractions;
 using Liunium.Abstractions.Ports;
 using Liunium.Contracts.Dtos;
 using Liunium.DmaEA;
 using Liunium.Persistence;
+using Liunium.Runtime;
 using Liunium.TinaChat;
 using ChatMessage = Microsoft.Extensions.AI.ChatMessage;
 
 namespace Liunium.Api.Tests;
 
 /// <summary>
-/// Regression tests verifying the 4 upstream behaviors restored from Tinadec/TinadecOffice@main
+/// Regression tests verifying upstream behaviors restored from Tinadec/TinadecOffice@main
 /// (commits 3381bc8e and 3336ab6d):
 /// 1) TinaChatMemberTurnRunner contiguous read-only tool concurrency via Task.WhenAll.
 /// 2) TinaChatService AsNoTracking + BuildReadCacheAsync N+1 elimination on ListIntentsAsync / ReadMessagesAsync.
 /// 3) SideQuestionService no longer gates on SideQuestionFeature and attaches parent sub-agent context patch.
 /// 4) FullDuplexRunEngine Steer/Pause/Resume semantics for terminated ephemeral teammates.
+/// 5) HTTP endpoints for side-questions, session compact, and external-cli discover/import.
+/// 6) Event-driven TinaChatWakeService (ITinaChatWakeSignal / IRunTerminalPublicationSource), @handle wake targeting, and ObserveConversationsAsync batching.
 /// </summary>
 public sealed class UpstreamParityRegressionTests
 {
@@ -409,6 +417,290 @@ public sealed class UpstreamParityRegressionTests
         Assert.Equal("teammate", resumed.Mode);
         Assert.Null(resumed.PendingSteers);
         Assert.Equal("working", resumed.Status);
+    }
+
+    [Fact]
+    public async Task SideQuestionsEndpoints_ValidateGuidReturn404AndPublishOpenApi()
+    {
+        using var factory = new EndpointTestFactory();
+        using var client = factory.CreateClient();
+
+        using var badPost = await client.PostAsJsonAsync("/api/v1/runs/not-a-guid/side-questions", new { question = "ping?" });
+        Assert.Equal(HttpStatusCode.BadRequest, badPost.StatusCode);
+
+        using var badGet = await client.GetAsync("/api/v1/runs/not-a-guid/side-questions");
+        Assert.Equal(HttpStatusCode.BadRequest, badGet.StatusCode);
+
+        var missingRunId = Guid.NewGuid();
+        using var missingPost = await client.PostAsJsonAsync($"/api/v1/runs/{missingRunId}/side-questions", new { question = "status?" });
+        Assert.Equal(HttpStatusCode.BadRequest, missingPost.StatusCode);
+        var missingPostJson = await missingPost.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("invalid_side_question", missingPostJson.GetProperty("code").GetString());
+
+        using var missingGet = await client.GetAsync($"/api/v1/runs/{missingRunId}/side-questions");
+        Assert.Equal(HttpStatusCode.NotFound, missingGet.StatusCode);
+
+        using var openApiRes = await client.GetAsync("/openapi/core.json");
+        Assert.Equal(HttpStatusCode.OK, openApiRes.StatusCode);
+        using var doc = JsonDocument.Parse(await openApiRes.Content.ReadAsStringAsync());
+        var paths = doc.RootElement.GetProperty("paths");
+        Assert.True(paths.TryGetProperty("/api/v1/runs/{runId}/side-questions", out var sidePath));
+        Assert.True(sidePath.TryGetProperty("post", out _));
+        Assert.True(sidePath.TryGetProperty("get", out _));
+    }
+
+    [Fact]
+    public async Task SessionCompactEndpoint_Returns404ForMissingSessionAndSkipsUnderTwoMessages()
+    {
+        using var factory = new EndpointTestFactory();
+        using var client = factory.CreateClient();
+
+        var missingSessionId = Guid.NewGuid();
+        using var missingRes = await client.PostAsync($"/api/v1/sessions/{missingSessionId}/compact", content: null);
+        Assert.Equal(HttpStatusCode.NotFound, missingRes.StatusCode);
+
+        var workspace = Path.Combine(factory.Root, "compact-ws");
+        Directory.CreateDirectory(workspace);
+        using var projRes = await client.PostAsJsonAsync("/api/v1/projects", new { name = "compact-proj", path = workspace });
+        Assert.True(projRes.IsSuccessStatusCode, await projRes.Content.ReadAsStringAsync());
+        var projectId = (await projRes.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+
+        using var sessRes = await client.PostAsJsonAsync("/api/v1/sessions", new { project_id = projectId, title = "compact-session" });
+        Assert.True(sessRes.IsSuccessStatusCode, await sessRes.Content.ReadAsStringAsync());
+        var sessionId = (await sessRes.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+
+        using var compactRes = await client.PostAsync($"/api/v1/sessions/{sessionId}/compact", content: null);
+        Assert.Equal(HttpStatusCode.OK, compactRes.StatusCode);
+        var compactJson = await compactRes.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("skipped", compactJson.GetProperty("status").GetString());
+        Assert.Equal("nothing_to_compact", compactJson.GetProperty("reason").GetString());
+
+        using var openApiRes = await client.GetAsync("/openapi/core.json");
+        Assert.Equal(HttpStatusCode.OK, openApiRes.StatusCode);
+        using var doc = JsonDocument.Parse(await openApiRes.Content.ReadAsStringAsync());
+        Assert.True(doc.RootElement.GetProperty("paths").TryGetProperty("/api/v1/sessions/{sessionId}/compact", out var compactPath));
+        Assert.True(compactPath.TryGetProperty("post", out _));
+    }
+
+    [Fact]
+    public async Task ExternalCliEndpoints_DiscoverWorksAndImportRegisteredInOpenApiAndDi()
+    {
+        using var factory = new EndpointTestFactory();
+        using var client = factory.CreateClient();
+
+        Assert.NotNull(factory.Services.GetService<IExternalCliDiscoveryService>());
+
+        using var discoverRes = await client.GetAsync("/api/v1/tools/external-cli/discover");
+        Assert.Equal(HttpStatusCode.OK, discoverRes.StatusCode);
+        var discoverJson = await discoverRes.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.True(discoverJson.TryGetProperty("items", out var itemsEl) && itemsEl.ValueKind == JsonValueKind.Array);
+
+        using var openApiRes = await client.GetAsync("/openapi/core.json");
+        Assert.Equal(HttpStatusCode.OK, openApiRes.StatusCode);
+        using var doc = JsonDocument.Parse(await openApiRes.Content.ReadAsStringAsync());
+        var paths = doc.RootElement.GetProperty("paths");
+        Assert.True(paths.TryGetProperty("/api/v1/tools/external-cli/discover", out var discoverPath) && discoverPath.TryGetProperty("get", out _));
+        Assert.True(paths.TryGetProperty("/api/v1/tools/external-cli/import", out var importPath) && importPath.TryGetProperty("post", out _));
+    }
+
+    [Fact]
+    public async Task TinaChat_ExplicitMentionHandlesAndTargetedWake_WakesOnlyMentionedParticipant()
+    {
+        var extracted = TinaChatService.ExtractExplicitMentionHandles("Hey @Alice, cc @bob.smith and user@example.com — also @carol_1!");
+        Assert.Contains("alice", extracted);
+        Assert.Contains("bob.smith", extracted);
+        Assert.Contains("carol_1", extracted);
+        Assert.DoesNotContain("example.com", extracted);
+
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var options = new DbContextOptionsBuilder<TinaChatDbContext>()
+            .UseSqlite(connection)
+            .Options;
+        await using (var initDb = new TinaChatDbContext(options))
+        {
+            await DbContextSchemaBootstrapper.EnsureTablesAsync(initDb);
+        }
+
+        var scope = new TenantContext(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "test");
+        var dbFactory = new OpenConnectionDbContextFactory(options);
+        var service = new TinaChatService(
+            dbFactory,
+            new FixedTenantAccessor(scope),
+            new AllowAllIdentityBoundary(),
+            new InMemoryContentStore(),
+            new StubIntentInterpreter(),
+            new AllowAllObserverAuthority(scope.WorkspaceId));
+
+        var human = await service.RegisterAsync(new TinaChatRegisterParticipantRequest("owner", "Owner", "human"));
+        var alice = await service.RegisterAsync(new TinaChatRegisterParticipantRequest(
+            "alice", "Alice", "agent", ReceiveHumanMessages: true, CanInterpretIntent: true));
+        var bob = await service.RegisterAsync(new TinaChatRegisterParticipantRequest(
+            "bob", "Bob", "agent", ReceiveHumanMessages: true, CanInterpretIntent: true));
+
+        var conversation = await service.CreateConversationAsync(new TinaChatCreateConversationRequest(
+            human.Id, "Mention Room", [alice.Id, bob.Id]));
+        conversation = await service.ChangeMemberAsync(conversation.Id,
+            new TinaChatMemberRequest(alice.Id, alice.Id, "accept", conversation.Revision));
+        conversation = await service.ChangeMemberAsync(conversation.Id,
+            new TinaChatMemberRequest(bob.Id, bob.Id, "accept", conversation.Revision));
+
+        await service.SendAsync(conversation.Id, new TinaChatSendMessageRequest(
+            human.Id, "@alice please inspect the latest diff", "mention-1"));
+
+        await using var verifyDb = dbFactory.CreateDbContext();
+        var wokenIds = await verifyDb.Wakes.AsNoTracking()
+            .Where(w => w.ConversationId == conversation.Id && w.Status == "pending")
+            .Select(w => w.ParticipantId)
+            .ToListAsync();
+        Assert.Equal([alice.Id], wokenIds);
+    }
+
+    [Fact]
+    public async Task TinaChatWakeService_SignalAndTerminalRunSource_WakeImmediatelyBeforeFallbackInterval()
+    {
+        var signal = new TinaChatWakeSignal();
+        var terminalSource = new FakeRunTerminalSource();
+        var processor = new CountingWakeProcessor();
+        var services = new ServiceCollection()
+            .AddSingleton<ITinaChatWakeSignal>(signal)
+            .AddSingleton<IRunTerminalPublicationSource>(terminalSource)
+            .AddSingleton<ITinaChatWakeProcessor>(processor)
+            .BuildServiceProvider();
+
+        var wakeService = new TinaChatWakeService(
+            services,
+            NullLogger<TinaChatWakeService>.Instance,
+            Options.Create(new TinaChatWakeOptions { WakeDrainEnabled = true, WakeIntervalSeconds = 60, WakeBatchSize = 5 }),
+            signal);
+
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        await wakeService.StartAsync(cts.Token);
+        try
+        {
+            await processor.WaitForCallCountAsync(1, TimeSpan.FromSeconds(2));
+
+            signal.NotifyWake();
+            await processor.WaitForCallCountAsync(2, TimeSpan.FromSeconds(1));
+
+            terminalSource.Emit(Guid.NewGuid(), RunStatus.Completed);
+            await processor.WaitForCallCountAsync(3, TimeSpan.FromSeconds(1));
+        }
+        finally
+        {
+            await wakeService.StopAsync(CancellationToken.None);
+        }
+    }
+
+    [Fact]
+    public async Task TinaChatObserver_ObserveConversations_AvoidsNPlusOneQueries()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var counter = new SqlSelectCounter();
+        var options = new DbContextOptionsBuilder<TinaChatDbContext>()
+            .UseSqlite(connection)
+            .AddInterceptors(counter)
+            .Options;
+        await using (var initDb = new TinaChatDbContext(options))
+        {
+            await DbContextSchemaBootstrapper.EnsureTablesAsync(initDb);
+        }
+
+        var scope = new TenantContext(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "test");
+        var service = new TinaChatService(
+            new OpenConnectionDbContextFactory(options),
+            new FixedTenantAccessor(scope),
+            new AllowAllIdentityBoundary(),
+            new InMemoryContentStore(),
+            new StubIntentInterpreter(),
+            new AllowAllObserverAuthority(scope.WorkspaceId));
+
+        var human = await service.RegisterAsync(new TinaChatRegisterParticipantRequest("human", "Human", "human"));
+        var agent = await service.RegisterAsync(new TinaChatRegisterParticipantRequest(
+            "observer-agent", "Agent", "agent", ReceiveHumanMessages: true, CanInterpretIntent: true));
+
+        const int conversationCount = 10;
+        for (var i = 0; i < conversationCount; i++)
+        {
+            var conv = await service.CreateConversationAsync(new TinaChatCreateConversationRequest(
+                human.Id, $"Room #{i}", [agent.Id]));
+            await service.SendAsync(conv.Id, new TinaChatSendMessageRequest(human.Id, $"Hello #{i}", $"obs-{i}"));
+        }
+
+        counter.Reset();
+        var page = await service.ObserveConversationsAsync(limit: 50);
+        var selectCount = counter.Count;
+
+        Assert.Equal(conversationCount, page.Items.Length);
+        Assert.True(selectCount <= 8,
+            $"Expected batched O(1) SELECTs for ObserveConversationsAsync({conversationCount} rooms), got {selectCount}.");
+    }
+
+    private sealed class EndpointTestFactory : IsolatedApiFactory
+    {
+        public string Root { get; } = ApiTestStorage.CreateRoot("parity-endpoints");
+        public EndpointTestFactory() => Directory.CreateDirectory(Root);
+        protected override void ConfigureIsolatedWebHost(IWebHostBuilder builder)
+        {
+            builder.ConfigureAppConfiguration((_, cfg) => cfg.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Logging:LogLevel:Default"] = "Warning",
+                ["TinadecPersistence:Enabled"] = "true",
+                ["TinadecPersistence:Provider"] = "Sqlite",
+                ["TinadecPersistence:DataRoot"] = Root,
+                ["TinadecPersistence:Sqlite:DatabasePath"] = Path.Combine(Root, "liunium.db"),
+                ["TinadecTools:DefaultWorkspaceRoot"] = Path.Combine(Root, "workspace")
+            }));
+        }
+        protected override void Dispose(bool disposing)
+        {
+            base.Dispose(disposing);
+            SqliteConnection.ClearAllPools();
+            if (Directory.Exists(Root)) Directory.Delete(Root, recursive: true);
+        }
+    }
+
+    private sealed class FakeRunTerminalSource : IRunTerminalPublicationSource
+    {
+        private Action<Guid, RunStatus>? _listeners;
+        public IDisposable SubscribeRunTerminal(Action<Guid, RunStatus> listener)
+        {
+            _listeners += listener;
+            return new Unsub(() => _listeners -= listener);
+        }
+        public void Emit(Guid runId, RunStatus status) => _listeners?.Invoke(runId, status);
+        private sealed class Unsub(Action dispose) : IDisposable { public void Dispose() => dispose(); }
+    }
+
+    private sealed class CountingWakeProcessor : ITinaChatWakeProcessor
+    {
+        private int _calls;
+        private readonly ConcurrentQueue<(int Target, TaskCompletionSource Tcs)> _waiters = new();
+
+        public Task<int> ProcessPendingWakesAsync(int limit = 10, CancellationToken ct = default)
+        {
+            var count = Interlocked.Increment(ref _calls);
+            while (_waiters.TryPeek(out var waiter) && count >= waiter.Target)
+            {
+                if (_waiters.TryDequeue(out var ready))
+                    ready.Tcs.TrySetResult();
+            }
+            return Task.FromResult(0);
+        }
+
+        public async Task WaitForCallCountAsync(int target, TimeSpan timeout)
+        {
+            if (Volatile.Read(ref _calls) >= target) return;
+            var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            _waiters.Enqueue((target, tcs));
+            if (Volatile.Read(ref _calls) >= target)
+            {
+                tcs.TrySetResult();
+                return;
+            }
+            await tcs.Task.WaitAsync(timeout);
+        }
     }
 
     private static void UpdateMax(ref int target, int candidate)

@@ -19,10 +19,17 @@ public sealed partial class TinaChatService(
     ITinaChatIntentInterpreter interpreter,
     ITinaChatObserverAuthority observerAuthority,
     IServiceProvider? services = null,
-    IOptions<TinaChatWakeOptions>? wakeOptions = null) : ITinaChatService, ITinaChatRunInput, ITinaChatObserver, ITinaChatWakeProcessor
+    IOptions<TinaChatWakeOptions>? wakeOptions = null,
+    ITinaChatWakeSignal? wakeSignal = null) : ITinaChatService, ITinaChatRunInput, ITinaChatObserver, ITinaChatWakeProcessor
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private const int MaxMembers = 64;
+
+    private ITinaChatWakeSignal? ResolveWakeSignal() =>
+        wakeSignal ?? services?.GetService(typeof(ITinaChatWakeSignal)) as ITinaChatWakeSignal;
+
+    private void NotifyWakeSignal() => ResolveWakeSignal()?.NotifyWake();
+    private void NotifyOutcomeSignal() => ResolveWakeSignal()?.NotifyOutcome();
 
     public Task<TinaChatParticipantDto> RegisterAsync(TinaChatRegisterParticipantRequest request, CancellationToken ct = default) => WriteAsync(async (db, scope) =>
     {
@@ -46,7 +53,7 @@ public sealed partial class TinaChatService(
         if (request.AgentDefinitionId is { } definitionId
             && !await identity.IsAgentDefinitionAvailableAsync(scope.TenantId, scope.WorkspaceId, definitionId, ct))
             throw Invalid("Agent definition must be active in the current workspace.");
-        if (await db.Participants.AnyAsync(x => x.TenantId == scope.TenantId && x.WorkspaceId == scope.WorkspaceId && x.Handle == handle, ct))
+        if (await db.Participants.AsNoTracking().AnyAsync(x => x.TenantId == scope.TenantId && x.WorkspaceId == scope.WorkspaceId && x.Handle == handle, ct))
             throw Conflict("participant_handle_exists", "This handle is already registered in the workspace.");
         var participant = new ChatParticipant
         {
@@ -57,12 +64,13 @@ public sealed partial class TinaChatService(
             AgentDefinitionId = request.AgentDefinitionId,
             CompanionId = request.CompanionId,
             ReceiveHumanMessages = request.Kind == "human" || request.ReceiveHumanMessages,
-            CanInterpretIntent = request.CanInterpretIntent, Discoverable = request.Discoverable
+            CanInterpretIntent = request.CanInterpretIntent, Discoverable = request.Discoverable,
+            ExternalParticipantRef = Optional(request.ExternalParticipantRef, "external_participant_ref", 256)
         };
         db.Participants.Add(participant);
         Audit(db, scope, participant.Id, "participant.registered", participant.Id);
         return ToDto(participant);
-    }, ct);
+    }, ct, IsolationLevel.ReadCommitted);
 
     public Task<TinaChatParticipantDto> UpdateParticipantAsync(Guid id, TinaChatUpdateParticipantRequest request, CancellationToken ct = default) => WriteAsync(async (db, scope) =>
     {
@@ -77,10 +85,12 @@ public sealed partial class TinaChatService(
         actor.CanInterpretIntent = request.CanInterpretIntent;
         actor.Discoverable = request.Discoverable;
         actor.Status = request.Status;
+        if (request.ExternalParticipantRef is not null)
+            actor.ExternalParticipantRef = Optional(request.ExternalParticipantRef, "external_participant_ref", 256);
         actor.Revision++;
         Audit(db, scope, actor.Id, "participant.updated", actor.Id);
         return ToDto(actor);
-    }, ct);
+    }, ct, IsolationLevel.ReadCommitted);
 
     public async Task<TinaChatParticipantDto[]> DiscoverAsync(string? query = null, CancellationToken ct = default)
         => await DiscoverAsync(await ScopeAsync(ct), query, ct);
@@ -124,20 +134,30 @@ public sealed partial class TinaChatService(
         if (ids.Length > MaxMembers || (request.Kind == "direct" && ids.Length != 2))
             throw Invalid("A direct conversation has two participants; a group has at most 64.");
         var title = Required(request.Title, "title", 256);
+        var externalChannelRef = Optional(request.ExternalChannelRef, "external_channel_ref", 256);
+        var externalConversationId = Optional(request.ExternalConversationId, "external_conversation_id", 256);
+        var externalProvider = Optional(request.ExternalProvider, "external_provider", 64);
+        var externalChannelKey = Optional(request.ExternalChannelKey, "external_channel_key", 256);
+        var externalParentChannelKey = Optional(request.ExternalParentChannelKey, "external_parent_channel_key", 256);
         var key = request.ClientRequestId is null ? Guid.NewGuid().ToString("N") : Required(request.ClientRequestId, "client_request_id", 128);
-        var hash = Hash(new { actor.Id, title, request.Kind, request.AllowCrossWorkspace, ids });
-        var existing = await db.Conversations.SingleOrDefaultAsync(x => x.TenantId == scope.TenantId && x.CreatorId == actor.Id && x.ClientRequestId == key, ct);
+        var hash = externalChannelRef is null && externalConversationId is null && externalProvider is null && externalChannelKey is null && externalParentChannelKey is null
+            ? Hash(new { actor.Id, title, request.Kind, request.AllowCrossWorkspace, ids })
+            : Hash(new { actor.Id, title, request.Kind, request.AllowCrossWorkspace, ids, externalChannelRef, externalConversationId, externalProvider, externalChannelKey, externalParentChannelKey });
+        var existing = await db.Conversations.AsNoTracking().SingleOrDefaultAsync(x => x.TenantId == scope.TenantId && x.CreatorId == actor.Id && x.ClientRequestId == key, ct);
         if (existing is not null)
         {
             SameHash(existing.RequestHash, hash);
-            var membership = await MemberAsync(db, existing.Id, actor.Id, ct);
+            var membership = await MemberReadOnlyAsync(db, existing.Id, actor.Id, ct);
             return ToDto(existing, membership.Status);
         }
         var conversation = new ChatConversation
         {
             Id = Guid.NewGuid(), TenantId = scope.TenantId, WorkspaceId = scope.WorkspaceId,
             CreatorId = actor.Id, Title = title, Kind = request.Kind, AllowCrossWorkspace = request.AllowCrossWorkspace,
-            ClientRequestId = key, RequestHash = hash
+            ClientRequestId = key, RequestHash = hash,
+            ExternalChannelRef = externalChannelRef, ExternalConversationId = externalConversationId,
+            ExternalProvider = externalProvider, ExternalChannelKey = externalChannelKey,
+            ExternalParentChannelKey = externalParentChannelKey
         };
         db.Conversations.Add(conversation);
         var participants = await db.Participants.AsNoTracking()
@@ -287,7 +307,7 @@ public sealed partial class TinaChatService(
         policy.Revision++;
         Audit(db, scope, null, "workspace.policy_updated", scope.WorkspaceId);
         return ToDto(policy);
-    }, ct);
+    }, ct, IsolationLevel.ReadCommitted);
 
     private async Task<TenantContext> ScopeAsync(CancellationToken ct)
     {
@@ -298,7 +318,9 @@ public sealed partial class TinaChatService(
         return scope;
     }
 
-    private async Task<T> WriteAsync<T>(Func<TinaChatDbContext, TenantContext, Task<T>> action, CancellationToken ct,
+    private async Task<T> WriteAsync<T>(
+        Func<TinaChatDbContext, TenantContext, Task<T>> action,
+        CancellationToken ct,
         IsolationLevel isolationLevel = IsolationLevel.Serializable)
         => await WriteAsync(await ScopeAsync(ct), action, ct, isolationLevel);
 
@@ -307,11 +329,14 @@ public sealed partial class TinaChatService(
     /// participant owner's own identity from the durable row instead of the ambient request principal,
     /// so no turn is ever attributed to whoever happened to make the last HTTP call.
     /// </summary>
-    private async Task<T> WriteAsync<T>(TenantContext scope, Func<TinaChatDbContext, TenantContext, Task<T>> action, CancellationToken ct,
+    private async Task<T> WriteAsync<T>(
+        TenantContext scope,
+        Func<TinaChatDbContext, TenantContext, Task<T>> action,
+        CancellationToken ct,
         IsolationLevel isolationLevel = IsolationLevel.Serializable)
     {
-        // The database, not a process-local lock, serializes audience/policy/sequence updates.
-        // A retry rereads the entire authorization decision and the idempotency record.
+        // Serializable is reserved for sequence allocation, intent supersession, and wake/budget claims.
+        // Single-row metadata/ack mutations use ReadCommitted to minimize lock contention.
         for (var attempt = 0; ; attempt++)
         {
             try
@@ -319,8 +344,15 @@ public sealed partial class TinaChatService(
                 await using var db = await factory.CreateDbContextAsync(ct);
                 await using var transaction = await db.Database.BeginTransactionAsync(isolationLevel, ct);
                 var result = await action(db, scope);
+                var hasPendingWake = db.ChangeTracker.Entries<ChatWake>()
+                    .Any(e => e.State is EntityState.Added or EntityState.Modified && e.Entity.Status == "pending");
+                var hasAttachedExecutionRun = db.ChangeTracker.Entries<ChatExecution>()
+                    .Any(e => e.State is EntityState.Added or EntityState.Modified && e.Entity.RunId.HasValue && e.Entity.ResultMessageId is null);
                 await db.SaveChangesAsync(ct);
                 await transaction.CommitAsync(ct);
+                // Signal AFTER commit so the wake service immediately observes the durable rows.
+                if (hasPendingWake) NotifyWakeSignal();
+                if (hasAttachedExecutionRun) NotifyOutcomeSignal();
                 return result;
             }
             catch (Exception ex) when (attempt < 3 && ex is DbUpdateException or DbException)
@@ -482,8 +514,10 @@ public sealed partial class TinaChatService(
     private static TinaChatException Conflict(string code, string message) => new(409, code, message);
 
     private static TinaChatParticipantDto ToDto(ChatParticipant x) => new(x.Id, x.WorkspaceId, x.Handle, x.DisplayName, x.Kind, x.JobTitle, x.Description,
-        x.AgentDefinitionId, x.CompanionId, x.ReceiveHumanMessages, x.CanInterpretIntent, x.Discoverable, x.Status, x.Revision);
-    private static TinaChatConversationDto ToDto(ChatConversation x, string status) => new(x.Id, x.WorkspaceId, x.Title, x.Kind, x.AllowCrossWorkspace, x.Revision, x.LastSequence, x.AcceptedIntentId, status);
+        x.AgentDefinitionId, x.CompanionId, x.ReceiveHumanMessages, x.CanInterpretIntent, x.Discoverable, x.Status, x.Revision, x.ExternalParticipantRef);
+    private static TinaChatConversationDto ToDto(ChatConversation x, string status) => new(x.Id, x.WorkspaceId, x.Title, x.Kind, x.AllowCrossWorkspace,
+        x.Revision, x.LastSequence, x.AcceptedIntentId, status, x.ExternalChannelRef, x.ExternalConversationId,
+        x.ExternalProvider, x.ExternalChannelKey, x.ExternalParentChannelKey);
     private static TinaChatWorkspacePolicyDto ToDto(ChatWorkspacePolicy x) => new(x.WorkspaceId, x.Revision, x.AllowCrossWorkspaceDiscovery, x.AllowCrossWorkspaceMessaging);
     private static void Audit(TinaChatDbContext db, TenantContext scope, Guid? actorId, string action, Guid targetId, Guid? conversationId = null) => db.Audit.Add(new ChatAudit
     {
