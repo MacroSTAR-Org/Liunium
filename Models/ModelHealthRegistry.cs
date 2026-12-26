@@ -123,6 +123,45 @@ public sealed class ModelHealthRegistry
             ? UpdateAsync(providerInstanceId, model, failure: category, cancellationToken)
             : Task.CompletedTask;
 
+    /// <summary>Clears failure streaks and active cooldown windows for one pair or the entire workspace scope.</summary>
+    public async Task<int> ResetAsync(
+        Guid? providerInstanceId = null,
+        string? model = null,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var scope = _tenant.Current;
+            await using var db = await _models.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+            var query = db.Health.Where(x => x.TenantId == scope.TenantId && x.WorkspaceId == scope.WorkspaceId);
+            if (providerInstanceId is { } pid && pid != Guid.Empty)
+                query = query.Where(x => x.ProviderInstanceId == pid);
+            if (!string.IsNullOrWhiteSpace(model))
+                query = query.Where(x => x.Model == model.Trim());
+            var rows = await query.ToListAsync(cancellationToken).ConfigureAwait(false);
+            if (rows.Count == 0) return 0;
+            var now = DateTimeOffset.UtcNow;
+            foreach (var row in rows)
+            {
+                row.ConsecutiveFailures = 0;
+                row.CoolingUntil = null;
+                row.LastCategory = null;
+                row.UpdatedAt = now;
+            }
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            return rows.Count;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "Model health reset failed.");
+            return 0;
+        }
+    }
+
     private async Task UpdateAsync(
         Guid providerInstanceId,
         string? model,

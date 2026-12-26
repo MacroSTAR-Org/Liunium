@@ -107,7 +107,7 @@ public sealed class ChatProtocolTests
 
         using var client = await factory.CreateAsync(Resolution(ChatProtocols.AnthropicMessages));
 
-        Assert.Equal("Anthropic.SDK.Messaging.MessagesEndpoint", client.GetType().FullName);
+        Assert.Equal("Liunium.Models.Harness.AnthropicMessagesChatClient", client.GetType().FullName);
     }
 
     [Theory]

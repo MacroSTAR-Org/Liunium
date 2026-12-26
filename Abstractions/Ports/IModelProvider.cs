@@ -99,6 +99,10 @@ public sealed record ChatResolution
     public bool SupportsImageInput { get; init; }
     public long MaxImageBytes { get; init; } = ImageInputCapability.DefaultMaxImageBytes;
     public int MaxImagesPerTurn { get; init; } = ImageInputCapability.DefaultMaxImagesPerTurn;
+    /// <summary>Optional custom HTTP headers configured per provider instance.</summary>
+    public IReadOnlyDictionary<string, string>? CustomHeaders { get; init; }
+    /// <summary>Optional per-provider HTTP timeout in seconds (5..600).</summary>
+    public int? TimeoutSeconds { get; init; }
 
     /// <summary>Optional active run identifier for per-teammate session/process isolation (#36).</summary>
     public string? RunId { get; init; }

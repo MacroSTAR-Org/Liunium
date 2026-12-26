@@ -29,6 +29,21 @@ public static class ControlPlaneEndpoints
         app.MapDelete("/api/v1/model-providers/{id:guid}", (Guid id, HttpRequest request, ControlPlaneService service, CancellationToken ct) =>
             service.DeleteProvider(id, request.Headers.IfMatch.FirstOrDefault(), ct, ParseForce(request)));
         app.MapPost("/api/v1/model-providers/{id:guid}/models/refresh", (Guid id, ControlPlaneService service, CancellationToken ct) => service.RefreshProviderModels(id, ct));
+        app.MapPost("/api/v1/model-providers/{id:guid}/probe", async (Guid id, HttpRequest request, ModelProbeService probe, CancellationToken ct) =>
+        {
+            string? model = null;
+            var (ok, body, error) = await TryReadJsonBodyAsync(request, allowEmpty: true, ct);
+            if (!ok) return error!;
+            if (body is { ValueKind: JsonValueKind.Object } obj
+                && obj.TryGetProperty("model", out var modelEl)
+                && modelEl.ValueKind == JsonValueKind.String
+                && !string.IsNullOrWhiteSpace(modelEl.GetString()))
+            {
+                model = modelEl.GetString()!.Trim();
+            }
+            var item = await probe.ProbeProviderAsync(id, model, ct).ConfigureAwait(false);
+            return Results.Ok(item);
+        });
         app.MapGet("/api/v1/model-providers/harnesses/discover", (ControlPlaneService service, CancellationToken ct) => service.DiscoverHarnesses(ct));
         app.MapPost("/api/v1/model-providers/harnesses/connect", async (HttpRequest request, HttpResponse response, ControlPlaneService service, CancellationToken ct) =>
         {

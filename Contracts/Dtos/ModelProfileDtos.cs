@@ -137,11 +137,27 @@ public sealed record SanitizedModelHealthDto
     [JsonPropertyName("provider_instance_id")]
     public Guid ProviderInstanceId { get; init; }
 
+    [JsonPropertyName("provider_display_name")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ProviderDisplayName { get; init; }
+
+    [JsonPropertyName("protocol")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Protocol { get; init; }
+
     [JsonPropertyName("model")]
     public string Model { get; init; } = string.Empty;
 
+    [JsonPropertyName("status")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Status { get; init; }
+
     [JsonPropertyName("consecutive_failures")]
     public int ConsecutiveFailures { get; init; }
+
+    [JsonPropertyName("failure_threshold")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? FailureThreshold { get; init; }
 
     [JsonPropertyName("is_cooling")]
     public bool IsCooling { get; init; }
@@ -150,12 +166,94 @@ public sealed record SanitizedModelHealthDto
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateTimeOffset? CoolingUntil { get; init; }
 
+    [JsonPropertyName("remaining_cooldown_seconds")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? RemainingCooldownSeconds { get; init; }
+
     [JsonPropertyName("last_category")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? LastCategory { get; init; }
 
     [JsonPropertyName("updated_at")]
     public DateTimeOffset UpdatedAt { get; init; }
+}
+
+public sealed record ModelFailoverEventDto
+{
+    [JsonPropertyName("run_id")]
+    public Guid RunId { get; init; }
+
+    [JsonPropertyName("call_id")]
+    public Guid CallId { get; init; }
+
+    [JsonPropertyName("attempt")]
+    public int Attempt { get; init; }
+
+    [JsonPropertyName("fallback_position")]
+    public int FallbackPosition { get; init; }
+
+    [JsonPropertyName("provider_instance_id")]
+    public Guid ProviderInstanceId { get; init; }
+
+    [JsonPropertyName("provider_display_name")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ProviderDisplayName { get; init; }
+
+    [JsonPropertyName("model")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Model { get; init; }
+
+    [JsonPropertyName("protocol")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Protocol { get; init; }
+
+    [JsonPropertyName("status")]
+    public string Status { get; init; } = string.Empty;
+
+    [JsonPropertyName("error_category")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ErrorCategory { get; init; }
+
+    [JsonPropertyName("safe_error_message")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? SafeErrorMessage { get; init; }
+
+    [JsonPropertyName("started_at")]
+    public DateTimeOffset StartedAt { get; init; }
+
+    [JsonPropertyName("completed_at")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? CompletedAt { get; init; }
+}
+
+public sealed record ModelHealthSnapshotDto
+{
+    [JsonPropertyName("enabled")]
+    public bool Enabled { get; init; }
+
+    [JsonPropertyName("failure_threshold")]
+    public int FailureThreshold { get; init; }
+
+    [JsonPropertyName("cooldown_seconds")]
+    public int CooldownSeconds { get; init; }
+
+    [JsonPropertyName("checked_at")]
+    public DateTimeOffset CheckedAt { get; init; }
+
+    [JsonPropertyName("items")]
+    public IReadOnlyList<SanitizedModelHealthDto> Items { get; init; } = [];
+
+    [JsonPropertyName("recent_failovers")]
+    public IReadOnlyList<ModelFailoverEventDto> RecentFailovers { get; init; } = [];
+}
+
+public sealed record ModelHealthResetRequestDto
+{
+    [JsonPropertyName("provider_instance_id")]
+    public Guid? ProviderInstanceId { get; init; }
+
+    [JsonPropertyName("model")]
+    public string? Model { get; init; }
 }
 
 public sealed record SanitizedModelCatalogDto

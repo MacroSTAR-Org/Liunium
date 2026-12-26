@@ -992,13 +992,45 @@ internal sealed class AgentModelResolver : IAgentModelResolver
                     if (string.IsNullOrWhiteSpace(apiKey)) return Unavailable(candidate, source, "credential_missing", "Provider credential is not available.");
                 }
                 var imageInput = ModelProfile.ResolveImageInput(root, protocol, model);
+                var parameters = ModelParameters.ForModel(root, model);
+                if (parameters is null && ModelParameters.SupportsReasoning(protocol))
+                {
+                    var defaultVariant = Text("default_variant");
+                    if (!string.IsNullOrWhiteSpace(defaultVariant)
+                        && defaultVariant is "none" or "low" or "medium" or "high" or "xhigh")
+                    {
+                        parameters = new ModelParameters { ReasoningEffort = defaultVariant };
+                    }
+                }
+                Dictionary<string, string>? customHeaders = null;
+                if (root.TryGetProperty("headers", out var headersEl) && headersEl.ValueKind == JsonValueKind.Object)
+                {
+                    foreach (var prop in headersEl.EnumerateObject())
+                    {
+                        if (prop.Value.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(prop.Name))
+                        {
+                            customHeaders ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                            customHeaders[prop.Name.Trim()] = prop.Value.GetString() ?? string.Empty;
+                        }
+                    }
+                }
+                int? timeoutSeconds = null;
+                if (root.TryGetProperty("timeout_seconds", out var timeoutEl)
+                    && timeoutEl.ValueKind == JsonValueKind.Number
+                    && timeoutEl.TryGetInt32(out var parsedTimeout)
+                    && parsedTimeout > 0)
+                {
+                    timeoutSeconds = Math.Clamp(parsedTimeout, 5, 600);
+                }
                 return new ChatResolution
                 {
                     IsAvailable = true, BaseUrl = baseUrl, ApiKey = apiKey, Model = model,
-                    Parameters = ModelParameters.ForModel(root, model),
+                    Parameters = parameters,
                     SupportsImageInput = imageInput.Enabled,
                     MaxImageBytes = imageInput.MaxImageBytes,
                     MaxImagesPerTurn = imageInput.MaxImagesPerTurn,
+                    CustomHeaders = customHeaders,
+                    TimeoutSeconds = timeoutSeconds,
                     ModelId = $"{provider.Driver}/{model}", Protocol = protocol,
                     ServerUrl = Text("server_url"), BinaryPath = Text("binary_path"), LaunchArgs = Text("launch_args"), HomePath = Text("home_path"),
                     ProviderInstanceId = provider.Id, ProviderVersionId = version.Id,

@@ -215,28 +215,116 @@ public sealed class ModelProbeService
         return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     }
 
-    /// <summary>Rebuilds the resolution with the overridden base_url; all other fields pass through.</summary>
-    private static ChatResolution WithBaseUrl(ChatResolution value, string baseUrl) => new()
+    /// <summary>
+    /// Runs a single-point connectivity probe for a specific provider instance (and optional model)
+    /// without polluting the global chat route cache.
+    /// </summary>
+    public async Task<ReadinessItem> ProbeProviderAsync(Guid providerInstanceId, string? modelName = null, CancellationToken cancellationToken = default)
     {
-        IsAvailable = value.IsAvailable,
-        BaseUrl = baseUrl,
-        Model = value.Model,
-        ApiKey = value.ApiKey,
-        ModelId = value.ModelId,
-        Protocol = value.Protocol,
-        ServerUrl = value.ServerUrl,
-        Token = value.Token,
-        BinaryPath = value.BinaryPath,
-        LaunchArgs = value.LaunchArgs,
-        HomePath = value.HomePath,
-        Error = value.Error,
-        ProviderInstanceId = value.ProviderInstanceId,
-        ProviderVersionId = value.ProviderVersionId,
-        RouteId = value.RouteId,
-        RouteVersionId = value.RouteVersionId,
-        CandidatePosition = value.CandidatePosition,
-        StrategySource = value.StrategySource
-    };
+        var now = DateTimeOffset.UtcNow;
+        var resolution = await _resolver.ResolveModelChatAsync(providerInstanceId, modelName, cancellationToken).ConfigureAwait(false);
+        if (!resolution.IsAvailable)
+        {
+            return new ReadinessItem
+            {
+                Id = Id,
+                Status = "blocked",
+                ReasonCode = "probe_provider_unavailable",
+                Reason = $"The provider probe cannot run: {resolution.Error ?? "provider is unavailable"}",
+                Action = "Check the provider configuration (enabled, base_url/binary_path, API key, model) and retry.",
+                CheckedAt = now,
+                Data = new { provider_instance_id = providerInstanceId, model = modelName, error = resolution.Error }
+            };
+        }
+
+        var protocol = ChatProtocols.Normalize(resolution.Protocol);
+        if (ChatProtocols.IsModelChosenByHarness(protocol))
+        {
+            return new ReadinessItem
+            {
+                Id = Id,
+                Status = "unavailable",
+                ReasonCode = "probe_not_applicable",
+                Reason = $"Local agent protocol {protocol} lets the harness choose the model; the server-side HTTP probe does not apply.",
+                Action = "Verify connectivity with a real conversation through that CLI runtime.",
+                CheckedAt = now,
+                Data = new { provider_instance_id = providerInstanceId, model_id = resolution.ModelId, protocol }
+            };
+        }
+
+        var overrideBaseUrl = GetOverrideBaseUrl();
+        var effectiveBaseUrl = overrideBaseUrl ?? resolution.BaseUrl
+            ?? throw new InvalidOperationException("Provider resolution has no base_url.");
+        var timeoutSeconds = resolution.TimeoutSeconds is > 0
+            ? Math.Clamp(resolution.TimeoutSeconds.Value, 5, 15)
+            : (int)ProbeTimeout.TotalSeconds;
+
+        var stopwatch = Stopwatch.StartNew();
+        try
+        {
+            var probeResolution = overrideBaseUrl is null ? resolution : WithBaseUrl(resolution, overrideBaseUrl);
+            var client = await _factory.CreateAsync(probeResolution, cancellationToken).ConfigureAwait(false);
+            var options = new ChatOptions { MaxOutputTokens = 1 };
+            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeoutCts.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
+            var response = await client
+                .GetResponseAsync("Connectivity probe. Reply with the single word: ok.", options, timeoutCts.Token)
+                .ConfigureAwait(false);
+            stopwatch.Stop();
+            return new ReadinessItem
+            {
+                Id = Id,
+                Status = "ready",
+                ReasonCode = "probe_ready",
+                Reason = $"The model endpoint answered ({stopwatch.ElapsedMilliseconds} ms).",
+                CheckedAt = now,
+                Data = new
+                {
+                    provider_instance_id = providerInstanceId,
+                    model_id = resolution.ModelId,
+                    model = resolution.Model,
+                    base_url = effectiveBaseUrl,
+                    protocol,
+                    duration_ms = stopwatch.ElapsedMilliseconds,
+                    response_excerpt = Truncate(response.Text, 40)
+                }
+            };
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            stopwatch.Stop();
+            return new ReadinessItem
+            {
+                Id = Id,
+                Status = "degraded",
+                ReasonCode = "probe_timeout",
+                Reason = $"The model endpoint did not answer within {timeoutSeconds} s (timeout). Endpoint {effectiveBaseUrl}.",
+                Action = $"Check network connectivity and base_url (currently {effectiveBaseUrl}).",
+                CheckedAt = now,
+                Data = new { provider_instance_id = providerInstanceId, model = resolution.Model, protocol, base_url = effectiveBaseUrl, duration_ms = stopwatch.ElapsedMilliseconds, timeout_seconds = timeoutSeconds }
+            };
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            stopwatch.Stop();
+            var summary = DescribeException(ex);
+            var (code, action) = SuggestAction(ex, effectiveBaseUrl);
+            return new ReadinessItem
+            {
+                Id = Id,
+                Status = "degraded",
+                ReasonCode = code,
+                Reason = $"The model probe call failed: {summary}",
+                Action = action,
+                CheckedAt = now,
+                Data = new { provider_instance_id = providerInstanceId, model = resolution.Model, protocol, base_url = effectiveBaseUrl, duration_ms = stopwatch.ElapsedMilliseconds, exception_type = ex.GetType().Name, error = summary }
+            };
+        }
+    }
+
+    /// <summary>Rebuilds the resolution with the overridden base_url; all other fields pass through.</summary>
+    private static ChatResolution WithBaseUrl(ChatResolution value, string baseUrl) =>
+        value with { BaseUrl = baseUrl };
 
     /// <summary>Exception-type summary without any credential material.</summary>
     private static string DescribeException(Exception ex)

@@ -103,32 +103,65 @@ internal sealed class AgentChatClientFactory : IAgentChatClientFactory
     private static OpenAIClient CreateBrandedOpenAiClient(ChatResolution resolution)
     {
         var endpoint = new Uri(resolution.BaseUrl!);
+        var http = TinadecBranding.CreateLongLivedClient(endpoint);
+        var timeout = ApplyHttpResolutionOptions(http, resolution);
         var options = new OpenAIClientOptions
         {
             Endpoint = endpoint,
             UserAgentApplicationId = TinadecBranding.Name,
-            NetworkTimeout = Timeout.InfiniteTimeSpan,
-            Transport = new System.ClientModel.Primitives.HttpClientPipelineTransport(
-                TinadecBranding.CreateLongLivedClient(endpoint))
+            NetworkTimeout = timeout ?? Timeout.InfiniteTimeSpan,
+            Transport = new System.ClientModel.Primitives.HttpClientPipelineTransport(http)
         };
         return new OpenAIClient(new ApiKeyCredential(resolution.ApiKey!), options);
     }
 
     /// <summary>
-    /// Anthropic Messages API client. The SDK's <c>MessagesEndpoint</c> implements
-    /// <see cref="IChatClient"/> directly; the base URL is normalized to the SDK's
-    /// <c>{version}/{endpoint}</c> format so stored <c>.../v1</c> URLs do not double-prefix.
+    /// Anthropic Messages API client over HttpClient (avoids Anthropic.SDK 5.10.0 binary mismatch
+    /// with Microsoft.Extensions.AI 11.0.0). Preserves custom headers, timeout, x-api-key, and SSE streaming.
     /// </summary>
     public static IChatClient CreateAnthropicClient(ChatResolution resolution)
     {
-        var endpoint = NormalizeAnthropicApiUrlFormat(resolution.BaseUrl!);
-        Uri? baseUri = Uri.TryCreate(endpoint, UriKind.Absolute, out var parsed) ? parsed : null;
+        var messagesUrl = NormalizeAnthropicMessagesUrl(resolution.BaseUrl!);
+        Uri? baseUri = Uri.TryCreate(messagesUrl, UriKind.Absolute, out var parsed) ? parsed : null;
         var http = TinadecBranding.CreateLongLivedClient(baseUri);
-        var client = new AnthropicClient(new APIAuthentication(resolution.ApiKey!), http, null)
+        ApplyHttpResolutionOptions(http, resolution);
+        return new AnthropicMessagesChatClient(http, messagesUrl, resolution.ApiKey!, resolution.Model ?? string.Empty);
+    }
+
+    public static string NormalizeAnthropicMessagesUrl(string baseUrl)
+    {
+        var trimmed = baseUrl.Trim().TrimEnd('/');
+        if (trimmed.EndsWith("/v1/messages", StringComparison.OrdinalIgnoreCase))
+            return trimmed;
+        if (trimmed.EndsWith("/v1", StringComparison.OrdinalIgnoreCase))
+            return $"{trimmed}/messages";
+        return $"{trimmed}/v1/messages";
+    }
+
+    internal static TimeSpan? ApplyHttpResolutionOptions(HttpClient http, ChatResolution resolution)
+    {
+        TimeSpan? timeout = null;
+        if (resolution.TimeoutSeconds is { } seconds && seconds > 0)
         {
-            ApiUrlFormat = endpoint
-        };
-        return client.Messages;
+            timeout = TimeSpan.FromSeconds(Math.Clamp(seconds, 5, 600));
+            http.Timeout = timeout.Value;
+        }
+        if (resolution.CustomHeaders is { Count: > 0 } headers)
+        {
+            foreach (var (name, value) in headers)
+            {
+                if (string.IsNullOrWhiteSpace(name)
+                    || name.Equals("Host", StringComparison.OrdinalIgnoreCase)
+                    || name.Equals("Content-Length", StringComparison.OrdinalIgnoreCase)
+                    || name.Equals("Content-Type", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (name.Contains('\r') || name.Contains('\n') || value.Contains('\r') || value.Contains('\n'))
+                    continue;
+                http.DefaultRequestHeaders.Remove(name);
+                http.DefaultRequestHeaders.TryAddWithoutValidation(name, value);
+            }
+        }
+        return timeout;
     }
 
     /// <summary>

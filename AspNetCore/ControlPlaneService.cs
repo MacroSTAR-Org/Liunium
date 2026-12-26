@@ -184,7 +184,54 @@ public sealed class ControlPlaneService
         var imageOverrides = Value("image_input").ValueKind == JsonValueKind.Object
             && Value("image_input").TryGetProperty("model_overrides", out var overrides)
             && overrides.ValueKind == JsonValueKind.Object ? overrides.Clone() : (JsonElement?)null;
-        return new { id = row.Id, driver = row.Driver, protocol, channel = String("channel"), display_name = row.DisplayName, connection_kind = row.ConnectionKind, base_url = String("base_url"), model = String("model"), models = Models(), model_parameters = ModelParameters.ReadMap(Value("model_parameters")), model_profiles = SafeReadModelProfiles(Value("model_profiles")), image_input = new { enabled = imageInput.Enabled, max_image_bytes = imageInput.MaxImageBytes, max_images_per_turn = imageInput.MaxImagesPerTurn, base_enabled = imageBase.Enabled, base_max_image_bytes = imageBase.MaxImageBytes, base_max_images_per_turn = imageBase.MaxImagesPerTurn, editable = !acpSnapshot && protocol is ChatProtocols.OpenAiChat or ChatProtocols.OpenAiResponses or ChatProtocols.AnthropicMessages, source = acpSnapshot ? "acp_snapshot" : protocol is ChatProtocols.OpenAiChat or ChatProtocols.OpenAiResponses or ChatProtocols.AnthropicMessages ? "config" : "protocol_unsupported", model_overrides = imageOverrides }, acp_capabilities = ReadAcpCapabilities(Value("_capabilities")), has_api_key = hasApiKey, binary_path = String("binary_path"), home_path = String("home_path"), server_url = String("server_url"), launch_args = String("launch_args"), capabilities = cfg != null && cfg.TryGetValue("capabilities", out var c) && c.ValueKind == JsonValueKind.Array ? c.EnumerateArray().Select(x => x.GetString() ?? "").ToArray() : Array.Empty<string>(), enabled = row.Enabled, status = row.Enabled ? "configured" : "disabled", status_message = String("_probe_diagnostic") ?? "Persisted configuration", revision = row.Revision, scope = row.Scope, created_at = row.CreatedAt, updated_at = row.UpdatedAt };
+        var headersMap = ReadSafeHeaders(Value("headers"));
+        int? timeoutSeconds = Value("timeout_seconds").ValueKind == JsonValueKind.Number && Value("timeout_seconds").TryGetInt32(out var ts) ? ts : null;
+        return new { id = row.Id, driver = row.Driver, protocol, channel = String("channel"), display_name = row.DisplayName, connection_kind = row.ConnectionKind, base_url = String("base_url"), headers = headersMap, timeout_seconds = timeoutSeconds, default_variant = String("default_variant"), model = String("model"), models = Models(), model_parameters = ModelParameters.ReadMap(Value("model_parameters")), model_profiles = SafeReadModelProfiles(Value("model_profiles")), image_input = new { enabled = imageInput.Enabled, max_image_bytes = imageInput.MaxImageBytes, max_images_per_turn = imageInput.MaxImagesPerTurn, base_enabled = imageBase.Enabled, base_max_image_bytes = imageBase.MaxImageBytes, base_max_images_per_turn = imageBase.MaxImagesPerTurn, editable = !acpSnapshot && protocol is ChatProtocols.OpenAiChat or ChatProtocols.OpenAiResponses or ChatProtocols.AnthropicMessages, source = acpSnapshot ? "acp_snapshot" : protocol is ChatProtocols.OpenAiChat or ChatProtocols.OpenAiResponses or ChatProtocols.AnthropicMessages ? "config" : "protocol_unsupported", model_overrides = imageOverrides }, acp_capabilities = ReadAcpCapabilities(Value("_capabilities")), has_api_key = hasApiKey, binary_path = String("binary_path"), home_path = String("home_path"), server_url = String("server_url"), launch_args = String("launch_args"), capabilities = cfg != null && cfg.TryGetValue("capabilities", out var c) && c.ValueKind == JsonValueKind.Array ? c.EnumerateArray().Select(x => x.GetString() ?? "").ToArray() : Array.Empty<string>(), enabled = row.Enabled, status = row.Enabled ? "configured" : "disabled", status_message = String("_probe_diagnostic") ?? "Persisted configuration", revision = row.Revision, scope = row.Scope, created_at = row.CreatedAt, updated_at = row.UpdatedAt };
+    }
+
+    private static IReadOnlyDictionary<string, string>? ReadSafeHeaders(JsonElement value)
+    {
+        if (value.ValueKind != JsonValueKind.Object) return null;
+        var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var prop in value.EnumerateObject())
+        {
+            if (prop.Value.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(prop.Name)) continue;
+            var name = prop.Name.Trim();
+            var raw = prop.Value.GetString() ?? string.Empty;
+            var sensitive = name.Contains("authorization", StringComparison.OrdinalIgnoreCase)
+                || name.Contains("api-key", StringComparison.OrdinalIgnoreCase)
+                || name.Contains("apikey", StringComparison.OrdinalIgnoreCase)
+                || name.Contains("token", StringComparison.OrdinalIgnoreCase)
+                || name.Contains("secret", StringComparison.OrdinalIgnoreCase);
+            map[name] = sensitive && raw.Length > 0 ? "***" : raw;
+        }
+        return map.Count > 0 ? map : null;
+    }
+
+    private static Dictionary<string, string> ValidateHeaders(JsonElement value)
+    {
+        if (value.ValueKind != JsonValueKind.Object)
+            throw new ArgumentException("headers must be a JSON object of string key/value pairs.");
+        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var count = 0;
+        foreach (var prop in value.EnumerateObject())
+        {
+            count++;
+            if (count > 32)
+                throw new ArgumentException("headers cannot contain more than 32 entries.");
+            var name = prop.Name.Trim();
+            if (name.Length == 0 || name.Length > 128)
+                throw new ArgumentException("header name must be 1..128 characters.");
+            if (name.Contains('\r') || name.Contains('\n') || name.Any(ch => ch <= 0x20 || ch >= 0x7f || "()<>@,;:\\\"/[]?={}".Contains(ch)))
+                throw new ArgumentException($"header name '{name}' contains invalid RFC token characters.");
+            if (prop.Value.ValueKind != JsonValueKind.String)
+                throw new ArgumentException($"header '{name}' value must be a string.");
+            var val = prop.Value.GetString() ?? string.Empty;
+            if (val.Length > 4096 || val.Contains('\r') || val.Contains('\n'))
+                throw new ArgumentException($"header '{name}' value must be a single line <= 4096 characters.");
+            result[name] = val;
+        }
+        return result;
     }
 
     private static object? ReadAcpCapabilities(JsonElement value)
@@ -237,14 +284,28 @@ public sealed class ControlPlaneService
         {
             var targetUri = new Uri($"{baseUrl.TrimEnd('/')}/models");
             using var client = TinadecBranding.CreateClient(targetUri);
-            client.Timeout = TimeSpan.FromSeconds(10);
+            var discoveryTimeout = cfg != null && cfg.TryGetValue("timeout_seconds", out var tsEl) && tsEl.ValueKind == JsonValueKind.Number && tsEl.TryGetInt32(out var tsVal)
+                ? Math.Clamp(tsVal, 5, 60)
+                : 10;
+            client.Timeout = TimeSpan.FromSeconds(discoveryTimeout);
             using var request = new HttpRequestMessage(HttpMethod.Get, targetUri);
+            if (cfg != null && cfg.TryGetValue("headers", out var hdrEl) && hdrEl.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var prop in hdrEl.EnumerateObject())
+                {
+                    if (prop.Value.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(prop.Name)) continue;
+                    var name = prop.Name.Trim();
+                    if (name.Equals("Host", StringComparison.OrdinalIgnoreCase) || name.Equals("Content-Length", StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    request.Headers.TryAddWithoutValidation(name, prop.Value.GetString() ?? string.Empty);
+                }
+            }
             if (protocol == ChatProtocols.AnthropicMessages)
             {
-                if (!string.IsNullOrEmpty(apiKey)) request.Headers.Add("x-api-key", apiKey);
-                request.Headers.Add("anthropic-version", "2023-06-01");
+                if (!string.IsNullOrEmpty(apiKey) && !request.Headers.Contains("x-api-key")) request.Headers.Add("x-api-key", apiKey);
+                if (!request.Headers.Contains("anthropic-version")) request.Headers.Add("anthropic-version", "2023-06-01");
             }
-            else if (!string.IsNullOrEmpty(apiKey)) request.Headers.Authorization = new("Bearer", apiKey);
+            else if (!string.IsNullOrEmpty(apiKey) && request.Headers.Authorization is null) request.Headers.Authorization = new("Bearer", apiKey);
             using var response = await client.SendAsync(request, ct);
             if (!response.IsSuccessStatusCode) return Results.Json(new { code = "MODEL_DISCOVERY_FAILED", message = $"Provider returned HTTP {(int)response.StatusCode} for GET /models.", status = (int)response.StatusCode }, statusCode: 502);
             var body = JsonSerializer.Deserialize<JsonElement>(await response.Content.ReadAsStringAsync(ct));
@@ -783,15 +844,36 @@ public sealed class ControlPlaneService
             {
                 _ = ModelProfile.ReadMap(profiles);
             }
+            if (merged.TryGetValue("headers", out var headersEl))
+            {
+                _ = ValidateHeaders(headersEl);
+            }
+            if (merged.TryGetValue("timeout_seconds", out var timeoutEl))
+            {
+                if (timeoutEl.ValueKind != JsonValueKind.Number || !timeoutEl.TryGetInt32(out var ts) || ts is < 5 or > 600)
+                    throw new ArgumentException("timeout_seconds must be an integer between 5 and 600.");
+            }
+            if (merged.TryGetValue("default_variant", out var variantEl))
+            {
+                if (variantEl.ValueKind != JsonValueKind.String
+                    || variantEl.GetString() is not ("none" or "low" or "medium" or "high" or "xhigh"))
+                    throw new ArgumentException("default_variant must be none|low|medium|high|xhigh or null.");
+            }
             ImageInputCapability.Validate(JsonSerializer.SerializeToElement(merged));
         }
         catch (Exception ex) when (ex is ArgumentException or JsonException)
         {
-            var code = ex.Message.Contains("image_input", StringComparison.Ordinal)
-                ? "invalid_image_input"
-                : ex.Message.Contains("model_profiles", StringComparison.Ordinal)
-                    ? "invalid_model_profile"
-                    : "invalid_model_parameters";
+            var code = ex.Message.Contains("header", StringComparison.OrdinalIgnoreCase)
+                ? "invalid_provider_headers"
+                : ex.Message.Contains("timeout_seconds", StringComparison.Ordinal)
+                    ? "invalid_timeout_seconds"
+                    : ex.Message.Contains("default_variant", StringComparison.Ordinal)
+                        ? "invalid_default_variant"
+                        : ex.Message.Contains("image_input", StringComparison.Ordinal)
+                            ? "invalid_image_input"
+                            : ex.Message.Contains("model_profiles", StringComparison.Ordinal)
+                                ? "invalid_model_profile"
+                                : "invalid_model_parameters";
             return Results.BadRequest(new { code, message = ex.Message });
         }
         var isNew = row is null;

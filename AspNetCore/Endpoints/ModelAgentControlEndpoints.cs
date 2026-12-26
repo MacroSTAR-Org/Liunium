@@ -7,6 +7,7 @@ using Liunium.Contracts.Dtos;
 using Liunium.Lifecycle;
 using Liunium.Memory;
 using Liunium.Models;
+using Liunium.Persistence;
 
 namespace Liunium.AspNetCore.Endpoints;
 
@@ -23,7 +24,156 @@ public static class ModelAgentControlEndpoints
         // the gateway forwards it verbatim and its own contract types the body.
         app.MapGet("/api/v1/model-invocations", Invocations)
             .Produces<ModelInvocationPageDto>(StatusCodes.Status200OK);
+        app.MapGet("/api/v1/model-health", GetModelHealth)
+            .Produces<ModelHealthSnapshotDto>(StatusCodes.Status200OK);
+        app.MapPost("/api/v1/model-health/reset", ResetModelHealth);
+        app.MapGet("/api/v1/model-catalog", async (bool? include_disabled, Liunium.Runtime.ControlPlaneService service, CancellationToken ct) =>
+            Results.Ok(await service.GetSanitizedModelCatalogAsync(include_disabled == true, ct).ConfigureAwait(false)))
+            .Produces<SanitizedModelCatalogDto>(StatusCodes.Status200OK);
         return app;
+    }
+
+    private static async Task<IResult> GetModelHealth(
+        IDbContextFactory<ModelControlDbContext> modelFactory,
+        IDbContextFactory<LifecycleDbContext> lifecycleFactory,
+        IContentStore content,
+        ModelHealthRegistry registry,
+        ITenantContextAccessor tenant,
+        CancellationToken cancellationToken)
+    {
+        var scope = tenant.Current;
+        var now = DateTimeOffset.UtcNow;
+        var opts = registry.Options;
+
+        await using var models = await modelFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+        var providerRows = await models.Providers.AsNoTracking()
+            .Where(x => x.TenantId == scope.TenantId && (x.WorkspaceId == null || x.WorkspaceId == scope.WorkspaceId) && x.DeletedAt == null)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        var versionIds = providerRows.Select(x => x.CurrentVersionId).Distinct().ToArray();
+        var versions = versionIds.Length == 0
+            ? new Dictionary<Guid, ModelProviderVersionRecord>()
+            : await models.ProviderVersions.AsNoTracking()
+                .Where(x => versionIds.Contains(x.Id))
+                .ToDictionaryAsync(x => x.Id, cancellationToken).ConfigureAwait(false);
+
+        var providerMeta = new Dictionary<Guid, (string DisplayName, string Protocol)>();
+        foreach (var p in providerRows)
+        {
+            string? explicitProtocol = null;
+            string? explicitChannel = null;
+            if (versions.TryGetValue(p.CurrentVersionId, out var ver))
+            {
+                try
+                {
+                    await using var stream = await content.OpenReadAsync(
+                        new ContentReference(ver.ContentReference, ver.ContentHash, ver.ContentLength, "application/json"),
+                        cancellationToken).ConfigureAwait(false);
+                    using var doc = await System.Text.Json.JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false);
+                    if (doc.RootElement.TryGetProperty("protocol", out var pe) && pe.ValueKind == System.Text.Json.JsonValueKind.String)
+                        explicitProtocol = pe.GetString();
+                    if (doc.RootElement.TryGetProperty("channel", out var ce) && ce.ValueKind == System.Text.Json.JsonValueKind.String)
+                        explicitChannel = ce.GetString();
+                }
+                catch { }
+            }
+            providerMeta[p.Id] = (p.DisplayName, HarnessCatalog.ResolveProtocol(explicitProtocol, p.Driver, explicitChannel));
+        }
+
+        var healthRows = await models.Health.AsNoTracking()
+            .Where(x => x.TenantId == scope.TenantId && x.WorkspaceId == scope.WorkspaceId)
+            .OrderBy(x => x.ProviderInstanceId)
+            .ThenBy(x => x.Model)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+
+        var items = healthRows.Select(h =>
+        {
+            var isCooling = ModelHealthPolicy.IsCooling(h.CoolingUntil, now);
+            var remaining = isCooling && h.CoolingUntil.HasValue
+                ? Math.Max(0, (int)Math.Ceiling((h.CoolingUntil.Value - now).TotalSeconds))
+                : 0;
+            providerMeta.TryGetValue(h.ProviderInstanceId, out var meta);
+            return new SanitizedModelHealthDto
+            {
+                ProviderInstanceId = h.ProviderInstanceId,
+                ProviderDisplayName = meta.DisplayName,
+                Protocol = meta.Protocol,
+                Model = h.Model,
+                Status = isCooling ? "cooling" : h.ConsecutiveFailures > 0 ? "degraded" : "healthy",
+                ConsecutiveFailures = h.ConsecutiveFailures,
+                FailureThreshold = opts.FailureThreshold,
+                IsCooling = isCooling,
+                CoolingUntil = h.CoolingUntil,
+                RemainingCooldownSeconds = remaining,
+                LastCategory = h.LastCategory,
+                UpdatedAt = h.UpdatedAt
+            };
+        }).ToArray();
+
+        await using var lifecycle = await lifecycleFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+        var invRows = (await lifecycle.ModelInvocations.AsNoTracking()
+            .Where(x => x.TenantId == scope.TenantId
+                        && x.WorkspaceId == scope.WorkspaceId
+                        && (x.FallbackPosition > 0 || x.Status == "failed"))
+            .ToListAsync(cancellationToken).ConfigureAwait(false))
+            .OrderByDescending(x => x.StartedAt)
+            .ThenByDescending(x => x.Id)
+            .Take(30)
+            .ToArray();
+
+        var failovers = invRows.Select(inv =>
+        {
+            providerMeta.TryGetValue(inv.ProviderInstanceId, out var meta);
+            return new ModelFailoverEventDto
+            {
+                RunId = inv.RunId,
+                CallId = inv.CallId,
+                Attempt = inv.Attempt,
+                FallbackPosition = inv.FallbackPosition,
+                ProviderInstanceId = inv.ProviderInstanceId,
+                ProviderDisplayName = meta.DisplayName,
+                Model = inv.Model,
+                Protocol = inv.Protocol,
+                Status = inv.Status,
+                ErrorCategory = inv.ErrorCategory,
+                SafeErrorMessage = inv.SafeErrorMessage,
+                StartedAt = inv.StartedAt,
+                CompletedAt = inv.CompletedAt
+            };
+        }).ToArray();
+
+        return Results.Ok(new ModelHealthSnapshotDto
+        {
+            Enabled = opts.Enabled,
+            FailureThreshold = opts.FailureThreshold,
+            CooldownSeconds = (int)opts.Cooldown.TotalSeconds,
+            CheckedAt = now,
+            Items = items,
+            RecentFailovers = failovers
+        });
+    }
+
+    private static async Task<IResult> ResetModelHealth(
+        HttpRequest request,
+        ModelHealthRegistry registry,
+        CancellationToken cancellationToken)
+    {
+        Guid? providerId = null;
+        string? model = null;
+        if (request.ContentLength is > 0 || request.Headers.ContainsKey("Transfer-Encoding"))
+        {
+            try
+            {
+                var body = await request.ReadFromJsonAsync<ModelHealthResetRequestDto>(cancellationToken: cancellationToken).ConfigureAwait(false);
+                providerId = body?.ProviderInstanceId;
+                model = body?.Model;
+            }
+            catch
+            {
+                return Results.BadRequest(new { code = "invalid_json", message = "Request body must be valid JSON." });
+            }
+        }
+        var cleared = await registry.ResetAsync(providerId, model, cancellationToken).ConfigureAwait(false);
+        return Results.Ok(new { reset = true, cleared });
     }
 
     private static async Task<IResult> Preview(
