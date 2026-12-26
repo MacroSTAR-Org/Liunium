@@ -204,6 +204,36 @@ internal sealed class ModelProvider : IModelProvider, IChatResolver
         if (string.IsNullOrWhiteSpace(model) && !harnessOwned) return Unavailable("Chat model name is not configured.");
         model ??= provider.Driver; // CLI runtimes select their own model; the route just names the runtime.
         var imageInput = ModelProfile.ResolveImageInput(doc.RootElement, protocol, model);
+        var parameters = ModelParameters.ForModel(doc.RootElement, model);
+        if (parameters is null && ModelParameters.SupportsReasoning(protocol))
+        {
+            var defaultVariant = String("default_variant");
+            if (!string.IsNullOrWhiteSpace(defaultVariant)
+                && defaultVariant is "none" or "low" or "medium" or "high" or "xhigh")
+            {
+                parameters = new ModelParameters { ReasoningEffort = defaultVariant };
+            }
+        }
+        Dictionary<string, string>? customHeaders = null;
+        if (doc.RootElement.TryGetProperty("headers", out var headersEl) && headersEl.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var prop in headersEl.EnumerateObject())
+            {
+                if (prop.Value.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(prop.Name))
+                {
+                    customHeaders ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    customHeaders[prop.Name.Trim()] = prop.Value.GetString() ?? string.Empty;
+                }
+            }
+        }
+        int? timeoutSeconds = null;
+        if (doc.RootElement.TryGetProperty("timeout_seconds", out var timeoutEl)
+            && timeoutEl.ValueKind == JsonValueKind.Number
+            && timeoutEl.TryGetInt32(out var parsedTimeout)
+            && parsedTimeout > 0)
+        {
+            timeoutSeconds = Math.Clamp(parsedTimeout, 5, 600);
+        }
 
         string? baseUrl = null;
         if (processBacked)
@@ -238,10 +268,12 @@ internal sealed class ModelProvider : IModelProvider, IChatResolver
             IsAvailable = true,
             BaseUrl = baseUrl,
             Model = model,
-            Parameters = ModelParameters.ForModel(doc.RootElement, model),
+            Parameters = parameters,
             SupportsImageInput = imageInput.Enabled,
             MaxImageBytes = imageInput.MaxImageBytes,
             MaxImagesPerTurn = imageInput.MaxImagesPerTurn,
+            CustomHeaders = customHeaders,
+            TimeoutSeconds = timeoutSeconds,
             ApiKey = apiKey,
             ModelId = $"{provider.Driver}/{model}",
             Protocol = protocol,
